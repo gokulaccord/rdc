@@ -435,6 +435,12 @@
     .two-col { grid-template-columns: 1fr; }
     .three-col { grid-template-columns: 1fr; }
   }
+  .admin-only {
+  display: none !important;
+}
+body.is-admin .admin-only {
+  display: inline-block !important;
+}
 </style>
 </head>
 <body>
@@ -465,6 +471,8 @@
       <button type="submit" id="loginBtn" class="login-btn">Sign In</button>
     </form>
     <div id="login-msg"></div>
+	<!-- Example: This button will now only show for C-101 -->
+<button class="btn btn-primary admin-only">+ Add notice</button>
   </div>
 </div>
 
@@ -878,13 +886,13 @@
         <div class="card">
           <div class="members-grid">
             <div class="member-card"><div class="avatar">GB</div><div class="member-name">Gaurav Bashkuwa</div><div class="member-flat">A-404</div></div>
+			    <div class="member-card"><div class="avatar">RS</div><div class="member-name">Rajesh Shrivastav</div><div class="member-flat">A-501</div></div>
             <div class="member-card"><div class="avatar">RS</div><div class="member-name">Rajesh Shrivastava</div><div class="member-flat">A-504</div></div>
             <div class="member-card"><div class="avatar">SS</div><div class="member-name">Shankar Shetye</div><div class="member-flat">B-401</div></div>
             <div class="member-card"><div class="avatar">MP</div><div class="member-name">Murji Patel</div><div class="member-flat">B-604</div></div>
             <div class="member-card"><div class="avatar">SD</div><div class="member-name">Sheila David</div><div class="member-flat">C-302</div></div>
             <div class="member-card"><div class="avatar">CD</div><div class="member-name">Clayton R. D’Souza</div><div class="member-flat">C-301</div></div>
             <div class="member-card"><div class="avatar">AT</div><div class="member-name">Ashvin Tarsaria</div><div class="member-flat">C-101</div></div>
-            <div class="member-card"><div class="avatar">VR</div><div class="member-name">Vijay Ramani</div><div class="member-flat">C-705</div></div>
             <div class="member-card"><div class="avatar">NS</div><div class="member-name">Neelam M. Singh</div><div class="member-flat">D-402</div></div>
             <div class="member-card"><div class="avatar">SS</div><div class="member-name">Shailesh Somani</div><div class="member-flat">D-202</div></div>
             <div class="member-card"><div class="avatar">MD</div><div class="member-name">Mitesh Desai</div><div class="member-flat">E-103</div></div>
@@ -1008,6 +1016,53 @@
     if (target) target.classList.add('active');
     if (navEl) navEl.classList.add('active');
     window.scrollTo(0, 0);
+  }
+  // On login success:
+  if (data.status === 'success') {
+    msg.className = "msg-success";
+    msg.textContent = "Access Granted. Loading portal...";
+    
+    // Save user info and role
+    localStorage.setItem('gokul_user', data.name);
+    localStorage.setItem('gokul_role', data.role);
+    
+    setTimeout(() => launchPortal(data.name, data.role), 400);
+  }
+
+  function launchPortal(userName, userRole) {
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('portal-screen').style.display = 'block';
+    
+    // Display name and role badge
+    const badgeText = userRole === 'Admin' ? `${userName} (Admin)` : userName;
+    document.getElementById('logged-user-name').textContent = badgeText;
+
+    // Toggle admin buttons visibility
+    if (userRole === 'Admin') {
+      document.body.classList.add('is-admin');
+    } else {
+      document.body.classList.remove('is-admin');
+    }
+
+    const now = new Date();
+    const opts = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+    document.getElementById('live-date').textContent = now.toLocaleDateString('en-IN', opts);
+    document.getElementById('footer-year').textContent = now.getFullYear() + ' \u00A9 Gokul Accord CHS Ltd';
+  }
+
+  // Check existing session on page refresh
+  window.addEventListener('DOMContentLoaded', () => {
+    const sessionUser = localStorage.getItem('gokul_user');
+    const sessionRole = localStorage.getItem('gokul_role') || 'Member';
+    if (sessionUser) {
+      launchPortal(sessionUser, sessionRole);
+    }
+  });
+
+  function logout() {
+    localStorage.removeItem('gokul_user');
+    localStorage.removeItem('gokul_role');
+    location.reload();
   }
 </script>
 
