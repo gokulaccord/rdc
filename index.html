@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gokul Accord CHS Ltd — Redevelopment Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #1D3557;
+    --navy-mid: #2E4E72;
+    --steel: #457B9D;
+    --sky: #A8DADC;
+    --cream: #F1F3F5;
+    --white: #FFFFFF;
+    --green: #3B6D11;
+    --green-bg: #EAF3DE;
+    --amber: #854F0B;
+    --amber-bg: #FAEEDA;
+    --blue: #185FA5;
+    --blue-bg: #E6F1FB;
+    --gray: #5F5E5A;
+    --gray-bg: #F1EFE8;
+    --red: #A32D2D;
+    --red-bg: #FCEBEB;
+    --border: rgba(0,0,0,0.1);
+    --text: #1a1a2e;
+    --text2: #4a5568;
+    --text3: #718096;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.10);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: 15px; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #EEF2F7;
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* ── LOGIN OVERLAY ── */
+  #login-screen {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(135deg, #1D3557 0%, #2E4E72 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 20px;
+  }
+  .login-card {
+    background: var(--white);
+    width: 100%;
+    max-width: 400px;
+    border-radius: 16px;
+    padding: 36px 30px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+    text-align: center;
+  }
+  .login-logo-icon {
+    width: 54px;
+    height: 54px;
+    background: var(--navy);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 16px;
+  }
+  .login-logo-icon svg { width: 30px; height: 30px; }
+  .login-title { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700; color: var(--navy); }
+  .login-sub { font-size: 12px; color: var(--text3); margin-top: 4px; margin-bottom: 24px; letter-spacing: 0.5px; text-transform: uppercase; }
+  .login-field { margin-bottom: 16px; text-align: left; }
+  .login-field label { display: block; font-size: 12px; font-weight: 500; color: var(--text2); margin-bottom: 6px; }
+  .login-field input {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .login-field input:focus { border-color: var(--navy); }
+  .login-btn {
+    width: 100%;
+    padding: 12px;
+    background: var(--navy);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: background 0.2s;
+  }
+  .login-btn:hover { background: var(--navy-mid); }
+  .login-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+  #login-msg { margin-top: 14px; font-size: 12.5px; font-weight: 500; }
+  .msg-error { color: var(--red); }
+  .msg-success { color: var(--green); }
+
+  /* ── PORTAL APP ── */
+  #portal-screen { display: none; }
+
+  /* ── TOP HEADER ── */
+  .site-header {
+    background: var(--navy);
+    color: #fff;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+  }
+  .site-header .logo { display: flex; align-items: center; gap: 12px; }
+  .logo-icon {
+    width: 36px;
+    height: 36px;
+    background: var(--sky);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .logo-icon svg { width: 20px; height: 20px; }
+  .logo-text { font-family: 'Playfair Display', serif; font-size: 15px; font-weight: 700; letter-spacing: 0.3px; }
+  .logo-text span { font-family: 'DM Sans', sans-serif; font-size: 11px; font-weight: 300; opacity: 0.7; display: block; letter-spacing: 1px; }
+  .header-right { display: flex; align-items: center; gap: 14px; }
+  .stage-badge {
+    background: var(--sky);
+    color: var(--navy);
+    font-size: 11px;
+    font-weight: 500;
+    padding: 4px 12px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+  }
+  .header-date { font-size: 12px; opacity: 0.6; }
+  .user-badge {
+    font-size: 12px;
+    background: rgba(255,255,255,0.15);
+    padding: 4px 10px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .logout-link { color: var(--sky); cursor: pointer; text-decoration: underline; font-size: 11px; margin-left: 4px; }
+
+  /* ── LAYOUT ── */
+  .layout { display: flex; min-height: calc(100vh - 60px); }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: 220px;
+    background: var(--white);
+    border-right: 1px solid var(--border);
+    padding: 20px 0;
+    position: sticky;
+    top: 60px;
+    height: calc(100vh - 60px);
+    overflow-y: auto;
+    flex-shrink: 0;
+  }
+  .sidebar-section { margin-bottom: 24px; }
+  .sidebar-label {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    color: var(--text3);
+    padding: 0 18px;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 18px;
+    font-size: 13.5px;
+    color: var(--text2);
+    cursor: pointer;
+    border-left: 3px solid transparent;
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .nav-item:hover { background: var(--cream); color: var(--navy); }
+  .nav-item.active { background: #E8EEF5; color: var(--navy); border-left-color: var(--navy); font-weight: 500; }
+  .nav-item .icon { font-size: 16px; width: 18px; text-align: center; opacity: 0.7; }
+  .nav-item.active .icon { opacity: 1; }
+
+  .sidebar-progress { padding: 0 18px; margin-top: 4px; }
+  .progress-label { font-size: 11px; color: var(--text3); margin-bottom: 4px; }
+  .progress-track { height: 5px; background: #E2E8F0; border-radius: 4px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--steel); border-radius: 4px; }
+
+  /* ── MAIN CONTENT ── */
+  .main { flex: 1; padding: 28px; overflow-y: auto; }
+  .page { display: none; animation: fadeIn 0.2s ease; }
+  .page.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  .page-title { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700; color: var(--navy); margin-bottom: 6px; }
+  .page-sub { font-size: 13px; color: var(--text3); margin-bottom: 22px; }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--white);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    padding: 20px 22px;
+    box-shadow: var(--shadow);
+    margin-bottom: 18px;
+  }
+  .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .card-title { font-size: 14px; font-weight: 500; color: var(--navy); display: flex; align-items: center; gap: 8px; }
+  .card-title .icon { font-size: 16px; }
+
+  /* ── STAT GRID ── */
+  .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+  .stat-card {
+    background: var(--white);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+  }
+  .stat-label { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 6px; }
+  .stat-val { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 700; color: var(--navy); line-height: 1; }
+  .stat-sub { font-size: 11px; color: var(--text3); margin-top: 4px; }
+
+  /* ── TWO COL ── */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+
+  /* ── TABLE ROWS ── */
+  .table-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(0,0,0,0.06);
+    font-size: 13.5px;
+    gap: 10px;
+  }
+  .table-row:last-child { border-bottom: none; }
+  .row-main { color: var(--text); flex: 1; }
+  .row-meta { font-size: 12px; color: var(--text3); }
+
+  /* ── PILLS ── */
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .pill-done { background: var(--green-bg); color: var(--green); }
+  .pill-active { background: var(--blue-bg); color: var(--blue); }
+  .pill-pending { background: var(--gray-bg); color: var(--gray); }
+  .pill-warn { background: var(--amber-bg); color: var(--amber); }
+  .pill-danger { background: var(--red-bg); color: var(--red); }
+
+  /* ── BUTTONS ── */
+  .btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    padding: 6px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: transparent;
+    cursor: pointer;
+    color: var(--text2);
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .btn:hover { background: var(--cream); color: var(--navy); border-color: var(--steel); }
+  .btn-primary { background: var(--navy); color: white; border-color: var(--navy); font-size: 13px; padding: 8px 18px; }
+  .btn-primary:hover { background: var(--navy-mid); }
+
+  /* ── ALERT ── */
+  .alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    margin-bottom: 18px;
+    border: 1px solid;
+  }
+  .alert-warn { background: var(--amber-bg); color: var(--amber); border-color: #EF9F27; }
+  .alert-info { background: var(--blue-bg); color: var(--blue); border-color: #85B7EB; }
+  .alert-success { background: var(--green-bg); color: var(--green); border-color: #97C459; }
+  .alert-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+
+  /* ── TIMELINE ── */
+  .timeline { }
+  .tl-item { display: flex; gap: 14px; }
+  .tl-spine { display: flex; flex-direction: column; align-items: center; }
+  .tl-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; margin-top: 3px; }
+  .tl-dot-done { background: var(--green); }
+  .tl-dot-active { background: var(--blue); border: 2px solid var(--blue-bg); box-shadow: 0 0 0 3px #B5D4F4; width: 14px; height: 14px; }
+  .tl-dot-future { background: #CBD5E0; }
+  .tl-connector { width: 1.5px; flex: 1; background: #E2E8F0; margin: 3px 0; min-height: 16px; }
+  .tl-body { flex: 1; padding-bottom: 20px; }
+  .tl-date { font-size: 11px; color: var(--text3); margin-bottom: 3px; letter-spacing: 0.3px; }
+  .tl-title { font-size: 14px; font-weight: 500; color: var(--navy); }
+  .tl-desc { font-size: 13px; color: var(--text2); margin-top: 4px; line-height: 1.55; }
+  .tl-actions { margin-top: 8px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  /* ── STAGE STEPS ── */
+  .stage-step { display: flex; gap: 14px; margin-bottom: 16px; }
+  .step-num {
+    width: 30px; height: 30px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 500; flex-shrink: 0;
+  }
+  .step-done { background: var(--green-bg); color: var(--green); }
+  .step-active { background: var(--blue-bg); color: var(--blue); border: 2px solid #378ADD; }
+  .step-future { background: var(--gray-bg); color: var(--gray); }
+  .step-body { flex: 1; padding-top: 4px; }
+  .step-title { font-size: 14px; font-weight: 500; color: var(--navy); }
+  .step-desc { font-size: 12.5px; color: var(--text2); margin-top: 3px; line-height: 1.5; }
+  .step-note { font-size: 11.5px; color: var(--blue); margin-top: 4px; font-style: italic; }
+  .prog-bar { height: 5px; background: #E2E8F0; border-radius: 4px; margin-top: 8px; overflow: hidden; }
+  .prog-fill { height: 100%; background: #378ADD; border-radius: 4px; }
+
+  /* ── DOCUMENT ROW ── */
+  .doc-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 0; border-bottom: 1px solid rgba(0,0,0,0.06);
+    font-size: 13.5px;
+  }
+  .doc-row:last-child { border-bottom: none; }
+  .doc-icon { font-size: 18px; color: var(--steel); flex-shrink: 0; }
+  .doc-name { flex: 1; color: var(--text); }
+  .doc-meta { font-size: 11.5px; color: var(--text3); flex-shrink: 0; }
+
+  /* ── MEMBER CARDS ── */
+  .members-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  .member-card {
+    background: var(--cream);
+    border-radius: 10px;
+    padding: 16px 12px;
+    text-align: center;
+    border: 1px solid var(--border);
+  }
+  .avatar {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: #DBEAFE; color: var(--blue);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 500; margin: 0 auto 10px;
+    border: 2px solid #93C5FD;
+  }
+  .member-name { font-size: 13px; font-weight: 500; color: var(--navy); }
+  .member-flat { font-size: 11px; color: var(--text3); margin-top: 2px; }
+  .member-role { font-size: 11px; color: var(--steel); font-weight: 500; margin-top: 3px; }
+
+  /* ── CONSENT TABLE ── */
+  .consent-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .consent-table th {
+    text-align: left; padding: 9px 12px;
+    background: var(--cream); color: var(--text3);
+    font-size: 11px; font-weight: 500; letter-spacing: 0.8px; text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+  }
+  .consent-table td { padding: 9px 12px; border-bottom: 1px solid rgba(0,0,0,0.05); color: var(--text); }
+  .consent-table tr:last-child td { border-bottom: none; }
+  .consent-table tr:hover td { background: #FAFAFA; }
+
+  /* ── DEV COMPARISON ── */
+  .dev-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .dev-table th {
+    padding: 10px 14px; text-align: left;
+    background: var(--navy); color: white;
+    font-size: 12px; font-weight: 400; letter-spacing: 0.5px;
+  }
+  .dev-table th:first-child { border-radius: 8px 0 0 0; }
+  .dev-table th:last-child { border-radius: 0 8px 0 0; }
+  .dev-table td { padding: 9px 14px; border-bottom: 1px solid rgba(0,0,0,0.05); }
+  .dev-table tr:last-child td { border-bottom: none; }
+  .dev-table tr:nth-child(even) td { background: var(--cream); }
+
+  /* ── GRIEVANCE ── */
+  .grievance-item { padding: 12px 0; border-bottom: 1px solid rgba(0,0,0,0.06); }
+  .grievance-item:last-child { border-bottom: none; }
+  .g-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+  .g-title { font-size: 13.5px; font-weight: 500; color: var(--navy); }
+  .g-flat { font-size: 12px; color: var(--text3); }
+  .g-desc { font-size: 12.5px; color: var(--text2); }
+  .g-response { font-size: 12px; background: var(--green-bg); color: var(--green); padding: 6px 10px; border-radius: 6px; margin-top: 6px; border-left: 3px solid var(--green); }
+
+  /* ── NOTICES ── */
+  .notice-item { padding: 12px 0; border-bottom: 1px solid rgba(0,0,0,0.06); display: flex; gap: 12px; align-items: flex-start; }
+  .notice-item:last-child { border-bottom: none; }
+  .notice-date { font-size: 11px; color: var(--text3); min-width: 75px; padding-top: 2px; }
+  .notice-body { flex: 1; }
+  .notice-title { font-size: 13.5px; font-weight: 500; color: var(--navy); }
+  .notice-desc { font-size: 12.5px; color: var(--text2); margin-top: 3px; }
+
+  /* ── FINANCE ── */
+  .finance-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid rgba(0,0,0,0.06); font-size: 13.5px; }
+  .finance-row:last-child { border-bottom: none; }
+  .finance-label { color: var(--text2); }
+  .finance-val { font-weight: 500; color: var(--navy); }
+
+  /* ── FOOTER ── */
+  .site-footer {
+    text-align: center;
+    padding: 20px;
+    font-size: 12px;
+    color: var(--text3);
+    border-top: 1px solid var(--border);
+    margin-top: 10px;
+  }
+
+  @media (max-width: 768px) {
+    .sidebar { display: none; }
+    .stat-grid { grid-template-columns: repeat(2, 1fr); }
+    .two-col { grid-template-columns: 1fr; }
+    .three-col { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════
+     LOGIN SCREEN OVERLAY
+══════════════════════════════ -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#A8DADC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
+        <polyline points="9 22 9 12 15 12 15 22"/>
+      </svg>
+    </div>
+    <div class="login-title">Gokul Accord CHS Ltd</div>
+    <div class="login-sub">Redevelopment Member Portal</div>
+
+    <form id="loginForm">
+      <div class="login-field">
+        <label for="userInp">Flat No. / Username</label>
+        <input type="text" id="userInp" placeholder="e.g. C-101" required autocomplete="username">
+      </div>
+      <div class="login-field">
+        <label for="passInp">Password</label>
+        <input type="password" id="passInp" placeholder="Enter password" required autocomplete="current-password">
+      </div>
+      <button type="submit" id="loginBtn" class="login-btn">Sign In</button>
+    </form>
+    <div id="login-msg"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     PORTAL DASHBOARD
+══════════════════════════════ -->
+<div id="portal-screen">
+
+  <!-- ══ HEADER ══ -->
+  <header class="site-header">
+    <div class="logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#1D3557" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>
+          <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+      </div>
+      <div class="logo-text">
+        Gokul Accord CHS Ltd
+        <span>REDEVELOPMENT INTRANET · RDC PORTAL</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <span class="stage-badge">&#9654; Stage 1 — Understanding Process</span>
+      <div class="user-badge">
+        <span id="logged-user-name">Member</span>
+        <span class="logout-link" onclick="logout()">Logout</span>
+      </div>
+      <span class="header-date" id="live-date"></span>
+    </div>
+  </header>
+
+  <!-- ══ LAYOUT ══ -->
+  <div class="layout">
+
+    <!-- ══ SIDEBAR ══ -->
+    <nav class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-label">Main</div>
+        <div class="nav-item active" onclick="showPage('dashboard', this)">
+          <span class="icon">&#9632;</span> Dashboard
+        </div>
+        <div class="nav-item" onclick="showPage('meetings', this)">
+          <span class="icon">&#128197;</span> Meetings &amp; Minutes
+        </div>
+        <div class="nav-item" onclick="showPage('stages', this)">
+          <span class="icon">&#128200;</span> RD Stages
+        </div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-label">Transparency</div>
+        <div class="nav-item" onclick="showPage('consent', this)">
+          <span class="icon">&#9989;</span> Member Consent
+        </div>
+        <div class="nav-item" onclick="showPage('developer', this)">
+          <span class="icon">&#127970;</span> Developer Bids
+        </div>
+        <div class="nav-item" onclick="showPage('da', this)">
+          <span class="icon">&#128220;</span> DA Checklist
+        </div>
+        <div class="nav-item" onclick="showPage('legal', this)">
+          <span class="icon">&#9878;</span> Legal Milestones
+        </div>
+        <div class="nav-item" onclick="showPage('finance', this)">
+          <span class="icon">&#128181;</span> Finance &amp; Corpus
+        </div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-label">Records</div>
+        <div class="nav-item" onclick="showPage('documents', this)">
+          <span class="icon">&#128193;</span> Documents
+        </div>
+        <div class="nav-item" onclick="showPage('committee', this)">
+          <span class="icon">&#128101;</span> RDC Committee
+        </div>
+        <div class="nav-item" onclick="showPage('notices', this)">
+          <span class="icon">&#128276;</span> Notices
+        </div>
+        <div class="nav-item" onclick="showPage('grievance', this)">
+          <span class="icon">&#128172;</span> Queries &amp; Grievances
+        </div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-label">Overall progress</div>
+        <div class="sidebar-progress">
+          <div class="progress-label">Stage 1 of 8 — 0%</div>
+          <div class="progress-track"><div class="progress-fill" style="width:0%"></div></div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- ══ MAIN ══ -->
+    <main class="main">
+
+      <!-- DASHBOARD -->
+      <div id="page-dashboard" class="page active">
+        <div class="page-title">Dashboard</div>
+        <div class="page-sub">Live overview of Gokul Accord CHS Ltd redevelopment — last updated May 2026</div>
+
+        <div class="alert alert-warn">
+          <span class="alert-icon">&#9888;</span>
+          <span><strong>Next RDC Meeting:</strong> on 30/05/2026. Agenda — Discuss about Meeting held with diff. Society who are going/done Redevelopment &amp; give Advt. for PMC.</span>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat-card">
+            <div class="stat-label">Total flats/Shops</div>
+            <div class="stat-val">162/16</div>
+            <div class="stat-sub">Update in settings</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Members consented</div>
+            <div class="stat-val">107</div>
+            <div class="stat-sub">See consent tracker</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Meetings held</div>
+            <div class="stat-val">2</div>
+            <div class="stat-sub">Since April 2026</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Current stage</div>
+            <div class="stat-val">0 / 8</div>
+            <div class="stat-sub">Initial Stage</div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><span class="icon">&#128200;</span> Redevelopment stages</div>
+              <span class="pill pill-active">Stage 1 active</span>
+            </div>
+            <div class="stage-step">
+              <div class="step-num step-done">&#10003;</div>
+              <div class="step-body">
+                <div class="step-title">1. SGM resolution + RDC formed</div>
+                <div class="step-desc">Passed with &gt;75% consent</div>
+              </div>
+            </div>
+            <div class="stage-step">
+              <div class="step-num step-active">2</div>
+              <div class="step-body">
+                <div class="step-title">2. Structural audit</div>
+              </div>
+            </div>
+            <div class="stage-step">
+              <div class="step-num step-future">3</div>
+              <div class="step-body">
+                <div class="step-title">3. PMC appointment + RFP + developer selection</div>
+              </div>
+            </div>
+            <div class="stage-step">
+              <div class="step-num step-future">4</div>
+              <div class="step-body">
+                <div class="step-title">4. Development Agreement signing</div>
+                <div class="step-desc">Pending developer selection</div>
+              </div>
+            </div>
+            <div class="stage-step" style="margin-bottom:0">
+              <div class="step-num step-future">5+</div>
+              <div class="step-body">
+                <div class="step-title">5–8. MCGM approvals → Construction → OC</div>
+                <div class="step-desc">Future stages pending</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><span class="icon">&#128197;</span> Recent meetings</div>
+              <button class="btn" onclick="showPage('meetings', document.querySelectorAll('.nav-item')[1])">View all</button>
+            </div>
+            <div class="table-row">
+              <span class="row-main">SGM — Consent vote</span>
+              <span class="pill pill-done">Minutes ready</span>
+            </div>
+            <div class="table-row">
+              <span class="row-main">SGM — Committee formation</span>
+              <span class="pill pill-done">Minutes ready</span>
+            </div>
+            <div class="table-row">
+              <span class="row-main">RDC Meeting #1 — Roles &amp; Responsibilities</span>
+              <span class="pill pill-done">Minutes ready</span>
+            </div>
+            <div class="table-row">
+              <span class="row-main">RDC Meeting #2 — Step of RD, Index II &amp; Property Card</span>
+              <span class="pill pill-done">Minutes ready</span>
+            </div>
+            <div class="table-row">
+              <span class="row-main">RDC Meeting #3 — on 30th May 2026</span>
+              <span class="pill pill-warn">Upcoming</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><span class="icon">&#128193;</span> Recent documents</div>
+              <button class="btn" onclick="showPage('documents', document.querySelectorAll('.nav-item')[8])">All docs</button>
+            </div>
+            <div class="doc-row">
+              <span class="doc-icon">&#128196;</span>
+              <span class="doc-name">Minutes — RDC Meeting #2</span>
+              <span class="doc-meta">16 May 2026</span>
+              <button class="btn">View</button>
+            </div>
+            <div class="doc-row">
+              <span class="doc-icon">&#128196;</span>
+              <span class="doc-name">Minutes — RDC Meeting #1</span>
+              <span class="doc-meta">18 Apr 2026</span>
+              <button class="btn">View</button>
+            </div>
+            <div class="doc-row">
+              <span class="doc-icon">&#128196;</span>
+              <span class="doc-name">SGM Consent Register</span>
+              <span class="doc-meta">March 2026</span>
+              <button class="btn">View</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><span class="icon">&#128276;</span> Latest notices</div>
+              <button class="btn" onclick="showPage('notices', document.querySelectorAll('.nav-item')[10])">All notices</button>
+            </div>
+            <div class="table-row">
+              <div>
+                <div class="row-main">RDC to Meet with Various Societies nearby</div>
+                <div class="row-meta">Date TBC — Agenda: Discuss Issues Faced by them</div>
+              </div>
+              <span class="pill pill-warn">Upcoming</span>
+            </div>
+            <div class="table-row">
+              <div>
+                <div class="row-main">Collected Documents from Society Office</div>
+                <div class="row-meta">Index II &amp; Property Card Application</div>
+              </div>
+              <span class="pill pill-active">Active</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MEETINGS -->
+      <div id="page-meetings" class="page">
+        <div class="page-title">Meetings &amp; Minutes</div>
+        <div class="page-sub">Complete date-wise log of all RDC and General Body meetings with downloadable minutes</div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><span class="icon">&#128197;</span> Meeting timeline</div>
+            <span class="pill pill-pending">2 meetings held</span>
+          </div>
+          <div class="timeline">
+            <div class="tl-item">
+              <div class="tl-spine"><div class="tl-dot tl-dot-future"></div></div>
+              <div class="tl-body">
+                <div class="tl-date">30th May 2026</div>
+                <div class="tl-title">RDC Meeting #3 — Society Interaction &amp; PMC Advt.</div>
+                <div class="tl-desc">Agenda: Discuss issues faced by nearby societies and draft PMC advertisement.</div>
+                <div class="tl-actions"><span class="pill pill-warn">Upcoming</span></div>
+              </div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-spine"><div class="tl-dot tl-dot-done"></div><div class="tl-connector"></div></div>
+              <div class="tl-body">
+                <div class="tl-date">16 May 2026</div>
+                <div class="tl-title">RDC Meeting #2 — Redevelopment Steps, Index II &amp; Property Card</div>
+                <div class="tl-desc">Discussed step of Redevelopment, DC Registration (Index II) &amp; Property Card Status.</div>
+                <div class="tl-actions">
+                  <span class="pill pill-done">Minutes uploaded</span>
+                  <button class="btn">&#128190; Download PDF</button>
+                  <span class="row-meta" style="font-size:11px">Attended: 6/10 members</span>
+                </div>
+              </div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-spine"><div class="tl-dot tl-dot-done"></div><div class="tl-connector"></div></div>
+              <div class="tl-body">
+                <div class="tl-date">18 April 2026</div>
+                <div class="tl-title">RDC Meeting #1 — Committee Roles &amp; Responsibilities</div>
+                <div class="tl-desc">Discussed initial stages of redevelopment and member responsibilities.</div>
+                <div class="tl-actions">
+                  <span class="pill pill-done">Minutes uploaded</span>
+                  <button class="btn">&#128190; Download PDF</button>
+                  <span class="row-meta" style="font-size:11px">Attended: 5/10 members</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STAGES -->
+      <div id="page-stages" class="page">
+        <div class="page-title">Redevelopment Stages</div>
+        <div class="page-sub">Complete 8-stage process for Mumbai CHS redevelopment under MCS Act 1960 &amp; MCGM DCR 2034</div>
+        <div class="card">
+          <div class="stage-step">
+            <div class="step-num step-done">&#10003;</div> 
+            <div class="step-body"> 
+              <div class="step-title">Stage 1 — SGM resolution + RDC committee election</div> 
+              <div class="step-desc">Special General Body Meeting held. &ge;75% member consent obtained per MCS Act.</div> 
+              <div style="margin-top:8px"><span class="pill pill-done">Completed</span></div> 
+            </div> 
+          </div> 
+          <div class="stage-step"> 
+            <div class="step-num step-active">2</div>
+            <div class="step-body">
+              <div class="step-title">Stage 2 — Structural / technical audit</div>
+              <div class="step-desc">Independent structural engineer inspection and review underway.</div>
+              <div class="prog-bar"><div class="prog-fill" style="width:80%"></div></div>
+              <div style="margin-top:8px"><span class="pill pill-active">In progress</span></div>
+            </div>
+          </div>
+          <div class="stage-step">
+            <div class="step-num step-future">3</div>
+            <div class="step-body">
+              <div class="step-title">Stage 3 — PMC appointment · RFP issue · Developer selection</div>
+              <div style="margin-top:8px"><span class="pill pill-pending">Pending</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MEMBER CONSENT -->
+      <div id="page-consent" class="page">
+        <div class="page-title">Member Consent Tracker</div>
+        <div class="page-sub">Flat-wise consent status — updated after each SGM.</div>
+        <div class="three-col" style="margin-bottom:18px">
+          <div class="stat-card">
+            <div class="stat-label">Total flats</div>
+            <div class="stat-val">162</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Consented</div>
+            <div class="stat-val" style="color:var(--green)">107</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Consent %</div>
+            <div class="stat-val" style="color:var(--green)">66.0%</div>
+            <div class="stat-sub">Required: &ge;75%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DEVELOPER BIDS -->
+      <div id="page-developer" class="page">
+        <div class="page-title">Developer Bid Comparison</div>
+        <div class="page-sub">Side-by-side evaluation of all RFP responses received</div>
+        <div class="alert alert-info">
+          <span class="alert-icon">&#8505;</span>
+          <span>Bids will be populated here once RFP is released to developers.</span>
+        </div>
+      </div>
+
+      <!-- DA CHECKLIST -->
+      <div id="page-da" class="page">
+        <div class="page-title">Development Agreement Checklist</div>
+        <div class="page-sub">Key DA terms and binding reference</div>
+        <div class="alert alert-warn">
+          <span class="alert-icon">&#9888;</span>
+          <span>DA drafting will commence post PMC and Developer selection.</span>
+        </div>
+      </div>
+
+      <!-- LEGAL -->
+      <div id="page-legal" class="page">
+        <div class="page-title">Legal Milestones</div>
+        <div class="page-sub">Regulatory approvals &amp; registry status</div>
+        <div class="card">
+          <div class="table-row"><span class="row-main">SGM Resolution passed</span><span class="pill pill-done">Done</span></div>
+          <div class="table-row"><span class="row-main">RDC Intimation to Registrar</span><span class="pill pill-done">Done</span></div>
+          <div class="table-row"><span class="row-main">Deemed Conveyance / Property Card</span><span class="pill pill-active">In Progress</span></div>
+        </div>
+      </div>
+
+      <!-- FINANCE -->
+      <div id="page-finance" class="page">
+        <div class="page-title">Finance &amp; Corpus Fund</div>
+        <div class="page-sub">Financial transparency and CA records</div>
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header"><div class="card-title">&#128181; Corpus fund status</div></div>
+            <div class="finance-row"><span class="finance-label">Amount received</span><span class="finance-val">&#8377;0</span></div>
+            <div class="finance-row"><span class="finance-label">Status</span><span class="pill pill-pending">Pending DA</span></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">&#128200; Transit rent tracker</div></div>
+            <div class="finance-row"><span class="finance-label">Status</span><span class="pill pill-pending">Not started</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DOCUMENTS -->
+      <div id="page-documents" class="page">
+        <div class="page-title">Document Repository</div>
+        <div class="page-sub">All society, legal, RDC and regulatory documents</div>
+        <div class="card">
+          <div class="doc-row"><span class="doc-icon">&#128196;</span><span class="doc-name">SGM Consent Register</span><button class="btn">View</button></div>
+          <div class="doc-row"><span class="doc-icon">&#128196;</span><span class="doc-name">Minutes — RDC Meeting #2</span><button class="btn">View</button></div>
+          <div class="doc-row"><span class="doc-icon">&#128196;</span><span class="doc-name">Minutes — RDC Meeting #1</span><button class="btn">View</button></div>
+        </div>
+      </div>
+
+      <!-- COMMITTEE -->
+      <div id="page-committee" class="page">
+        <div class="page-title">RDC Committee</div>
+        <div class="page-sub">Elected Redevelopment Committee members</div>
+        <div class="card">
+          <div class="members-grid">
+            <div class="member-card"><div class="avatar">GB</div><div class="member-name">Gaurav Bashkuwa</div><div class="member-flat">A-404</div></div>
+            <div class="member-card"><div class="avatar">RS</div><div class="member-name">Rajesh Shrivastava</div><div class="member-flat">A-504</div></div>
+            <div class="member-card"><div class="avatar">SS</div><div class="member-name">Shankar Shetye</div><div class="member-flat">B-401</div></div>
+            <div class="member-card"><div class="avatar">MP</div><div class="member-name">Murji Patel</div><div class="member-flat">B-604</div></div>
+            <div class="member-card"><div class="avatar">SD</div><div class="member-name">Sheila David</div><div class="member-flat">C-302</div></div>
+            <div class="member-card"><div class="avatar">CD</div><div class="member-name">Clayton R. D’Souza</div><div class="member-flat">C-301</div></div>
+            <div class="member-card"><div class="avatar">AT</div><div class="member-name">Ashvin Tarsaria</div><div class="member-flat">C-101</div></div>
+            <div class="member-card"><div class="avatar">VR</div><div class="member-name">Vijay Ramani</div><div class="member-flat">C-705</div></div>
+            <div class="member-card"><div class="avatar">NS</div><div class="member-name">Neelam M. Singh</div><div class="member-flat">D-402</div></div>
+            <div class="member-card"><div class="avatar">SS</div><div class="member-name">Shailesh Somani</div><div class="member-flat">D-202</div></div>
+            <div class="member-card"><div class="avatar">MD</div><div class="member-name">Mitesh Desai</div><div class="member-flat">E-103</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- NOTICES -->
+      <div id="page-notices" class="page">
+        <div class="page-title">Notices &amp; Circulars</div>
+        <div class="page-sub">Official communications from the RDC committee</div>
+        <div class="card">
+          <div class="notice-item">
+            <div class="notice-date">30th May 2026</div>
+            <div class="notice-body">
+              <div class="notice-title">Notice — RDC Meeting #3</div>
+              <div class="notice-desc">Meeting with neighboring societies on redevelopment insights.</div>
+              <div style="margin-top:6px"><span class="pill pill-warn">Upcoming</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GRIEVANCES -->
+      <div id="page-grievance" class="page">
+        <div class="page-title">Member Queries &amp; Grievances</div>
+        <div class="page-sub">Questions logged for transparency</div>
+        <div class="card">
+          <div class="grievance-item">
+            <div class="g-header">
+              <div class="g-title">When will we get to know the final developer?</div>
+              <span class="pill pill-done">Answered</span>
+            </div>
+            <div class="g-desc">Member asked timeline for developer announcement after site visits.</div>
+            <div class="g-response">&#10003; RDC Response: Selection will happen post RFP evaluation and SGM member voting.</div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    Gokul Accord CHS Ltd &mdash; Redevelopment Intranet &bull; For members only &bull;
+    <span id="footer-year"></span>
+  </footer>
+</div>
+
+<script>
+  // ── PASTE YOUR APPS SCRIPT URL HERE ──
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyxLe2Qc0teHAx_00oQxNXUNDT8o0EAVQKe8zzRgD4l6hQkWqsFUlmwJsjWdRitHbCZ5g/exec";
+
+  // Check existing session
+  window.addEventListener('DOMContentLoaded', () => {
+    const sessionUser = localStorage.getItem('gokul_user');
+    if (sessionUser) {
+      launchPortal(sessionUser);
+    }
+  });
+
+  // Login handler
+  document.getElementById('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('loginBtn');
+    const msg = document.getElementById('login-msg');
+    
+    msg.textContent = "Verifying with society records...";
+    msg.className = "";
+    btn.disabled = true;
+
+    const payload = {
+      username: document.getElementById('userInp').value,
+      password: document.getElementById('passInp').value
+    };
+
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+
+      if (data.status === 'success') {
+        msg.className = "msg-success";
+        msg.textContent = "Access Granted. Loading portal...";
+        localStorage.setItem('gokul_user', data.name);
+        setTimeout(() => launchPortal(data.name), 400);
+      } else {
+        msg.className = "msg-error";
+        msg.textContent = data.message || "Invalid credentials.";
+      }
+    } catch (err) {
+      msg.className = "msg-error";
+      msg.textContent = "Unable to connect to login server.";
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  function launchPortal(userName) {
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('portal-screen').style.display = 'block';
+    document.getElementById('logged-user-name').textContent = userName;
+
+    const now = new Date();
+    const opts = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+    document.getElementById('live-date').textContent = now.toLocaleDateString('en-IN', opts);
+    document.getElementById('footer-year').textContent = now.getFullYear() + ' \u00A9 Gokul Accord CHS Ltd';
+  }
+
+  function logout() {
+    localStorage.removeItem('gokul_user');
+    location.reload();
+  }
+
+  function showPage(id, navEl) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    const target = document.getElementById('page-' + id);
+    if (target) target.classList.add('active');
+    if (navEl) navEl.classList.add('active');
+    window.scrollTo(0, 0);
+  }
+</script>
+
+</body>
+</html>
