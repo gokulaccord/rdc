@@ -317,7 +317,7 @@
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
     padding: 12px 16px; border-radius: var(--radius); font-size: 13.5px; margin-bottom: 14px; border: 1.5px solid; font-weight: 600;
   }
-  .alert-content-box { display: flex; align-items: center; gap: 8px; flex-1; min-width: 0; }
+  .alert-content-box { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
   .alert-warn { background: #FEF3C7; color: #78350F; border-color: #FCD34D; }
   .alert-info { background: #EFF6FF; color: #1E3A8A; border-color: #93C5FD; }
   .alert-icon { font-size: 18px; flex-shrink: 0; line-height: 1; }
@@ -795,7 +795,7 @@
             <div class="card-title"><span class="icon">&#128197;</span> Meeting timeline</div>
             <div style="display:flex; gap:10px; align-items:center;">
               <span id="meetings-count-pill" class="pill pill-pending">Loading meetings...</span>
-              <button class="btn btn-primary admin-only" onclick="openUploadModal()">+ Upload Minutes (PDF)</button>
+              <button class="btn btn-primary admin-only" onclick="openUploadModal()">+ Add Meeting</button>
             </div>
           </div>
           <div class="timeline" id="meetings-timeline-container"></div>
@@ -953,7 +953,7 @@
         </div>
       </div>
 
-      <!-- ══ COMPACT IN-CONTENT FOOTER (DIRECTLY UNDER CARDS) ══ -->
+      <!-- ══ COMPACT IN-CONTENT FOOTER ══ -->
       <div class="in-content-footer">
         <div>
           Need assistance or queries? Mail us on <a href="mailto:gokulaccordrdc@gmail.com">gokulaccordrdc@gmail.com</a>
@@ -1136,7 +1136,7 @@
 ══════════════════════════════ -->
 <div id="uploadModal" class="modal-overlay">
   <div class="modal-box">
-    <h3>Upload Meeting Minutes (PDF)</h3>
+    <h3>Add Meeting &amp; Minutes</h3>
     <form id="uploadMinutesForm">
       <div class="modal-field">
         <label>Meeting Date</label>
@@ -1155,12 +1155,20 @@
         <input type="text" id="mAttended" placeholder="e.g. 7/10 members" />
       </div>
       <div class="modal-field">
-        <label>Select PDF File</label>
-        <input type="file" id="mFile" accept=".pdf" required />
+        <label>Meeting Status</label>
+        <select id="mStatus">
+          <option value="Minutes Ready">Minutes Ready (Completed)</option>
+          <option value="Upcoming">Upcoming (Scheduled)</option>
+          <option value="Cancelled">Cancelled</option>
+        </select>
+      </div>
+      <div class="modal-field">
+        <label>Select PDF Minutes (Optional for Upcoming/Cancelled)</label>
+        <input type="file" id="mFile" accept=".pdf" />
       </div>
       <div class="modal-actions">
         <button type="button" class="btn" onclick="closeUploadModal()">Cancel</button>
-        <button type="submit" id="uploadBtn" class="btn btn-primary">Upload &amp; Save</button>
+        <button type="submit" id="uploadBtn" class="btn btn-primary">Save Meeting</button>
       </div>
     </form>
     <div id="uploadStatus" style="font-size:13px; margin-top:12px; text-align:center; font-weight:700;"></div>
@@ -1209,7 +1217,7 @@
 
 <script>
   // ── 1. GOOGLE APPS SCRIPT URL ──
-  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwgxNTJBRSR4-UAm7FJRYa58qti_xMDU31er_vk4m7pK5V9evEg9yhs2kHdQ-0-koWGRQ/exec";
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzP1-qp7fmIfFFZPVKRNo85UOLwT0QoBr9hBhVrKCN9Vy5q7a1PZzHH5bD2S_cEi7KHdg/exec";
 
   // ── 2. MOBILE SIDEBAR DRAWER TOGGLE ──
   function toggleSidebar() {
@@ -1686,60 +1694,74 @@
           }
         }
 
-        // 8. Meetings Timeline
+        // 8. Meetings Timeline (With Dynamic Status: Minutes Ready, Upcoming, Cancelled)
         if (data.meetings && data.meetings.length > 0) {
           if (pill) pill.textContent = `${data.meetings.length} meetings held`;
           const list = data.meetings.slice().reverse();
 
+          // Helper to get meeting status badge
+          const getMeetingPill = (status, hasPdf) => {
+            const st = (status || (hasPdf ? "Minutes Ready" : "Upcoming")).toLowerCase().trim();
+            if (st === "cancelled" || st === "canceled") return `<span class="pill pill-danger">Cancelled</span>`;
+            if (st === "upcoming" || st === "scheduled") return `<span class="pill pill-warn">Upcoming</span>`;
+            return `<span class="pill pill-done">Minutes ready</span>`;
+          };
+
+          // Dashboard Top 5 Recent Meetings
           if (dashContainer) {
             dashContainer.innerHTML = list.slice(0, 5).map((m) => {
-              let actionPill = `<span class="pill pill-warn">Upcoming</span>`;
+              const hasPdf = m.pdfUrl && m.pdfUrl.startsWith('http');
+              const previewUrl = hasPdf ? m.pdfUrl.replace(/\/view(\?.*)?$/, '/preview') : '';
+              const safeTitle = m.title.replace(/'/g, "\\'");
 
-              if (m.pdfUrl && m.pdfUrl.startsWith('http')) {
-                const previewUrl = m.pdfUrl.replace(/\/view(\?.*)?$/, '/preview');
-                const safeTitle = m.title.replace(/'/g, "\\'");
-
-                actionPill = `
-                  <div style="display:flex; gap:6px; align-items:center;">
-                    <button class="btn" style="padding: 3px 8px; font-size: 11px;" onclick="openPdfViewer('${previewUrl}', '${safeTitle}', '${m.pdfUrl}')">&#128065; View</button>
-                    <span class="pill pill-done">Minutes ready</span>
-                  </div>
-                `;
-              }
+              const viewBtn = hasPdf 
+                ? `<button class="btn" style="padding: 3px 8px; font-size: 11px;" onclick="openPdfViewer('${previewUrl}', '${safeTitle}', '${m.pdfUrl}')">&#128065; View</button>`
+                : '';
 
               return `
                 <div class="table-row">
                   <span class="row-main">${m.title}</span>
-                  ${actionPill}
+                  <div style="display:flex; gap:6px; align-items:center;">
+                    ${viewBtn}
+                    ${getMeetingPill(m.status, hasPdf)}
+                  </div>
                 </div>
               `;
             }).join('');
           }
 
+          // Full Meetings & Minutes Timeline Page
           if (container) {
             container.innerHTML = list.map((m) => {
-              let buttons = `<span class="pill pill-pending">No PDF attached</span>`;
+              const hasPdf = m.pdfUrl && m.pdfUrl.startsWith('http');
+              const previewUrl = hasPdf ? m.pdfUrl.replace(/\/view(\?.*)?$/, '/preview') : '';
+              const safeTitle = m.title.replace(/'/g, "\\'");
 
-              if (m.pdfUrl && m.pdfUrl.startsWith('http')) {
-                const previewUrl = m.pdfUrl.replace(/\/view(\?.*)?$/, '/preview');
-                const safeTitle = m.title.replace(/'/g, "\\'");
-
-                buttons = `
+              let actionButtons = '';
+              if (hasPdf) {
+                actionButtons = `
                   <button class="btn" onclick="openPdfViewer('${previewUrl}', '${safeTitle}', '${m.pdfUrl}')">&#128065; View</button>
                   <a href="${m.pdfUrl}" target="_blank" style="text-decoration:none;">
                     <button class="btn">&#128190; Download</button>
                   </a>
                 `;
+              } else {
+                actionButtons = `<span class="pill pill-pending">No PDF attached</span>`;
               }
 
               const attendance = m.attended 
                 ? `<span class="row-meta" style="font-size:11.5px">Attended: ${m.attended}</span>` 
                 : '';
 
+              const st = (m.status || "").toLowerCase();
+              let dotClass = 'tl-dot-done';
+              if (st === 'cancelled') dotClass = 'tl-dot-future';
+              else if (st === 'upcoming') dotClass = 'tl-dot-active';
+
               return `
                 <div class="tl-item">
                   <div class="tl-spine">
-                    <div class="tl-dot tl-dot-done"></div>
+                    <div class="tl-dot ${dotClass}"></div>
                     <div class="tl-connector"></div>
                   </div>
                   <div class="tl-body">
@@ -1747,8 +1769,8 @@
                     <div class="tl-title">${m.title}</div>
                     <div class="tl-desc">${m.desc}</div>
                     <div class="tl-actions">
-                      <span class="pill pill-done">Minutes uploaded</span>
-                      ${buttons}
+                      ${getMeetingPill(m.status, hasPdf)}
+                      ${actionButtons}
                       ${attendance}
                     </div>
                   </div>
@@ -2101,7 +2123,7 @@
     closeSidebar();
   }
 
-  // ── 17. UPLOAD MINUTES MODAL CONTROLS ──
+  // ── 17. UPLOAD / ADD MEETING MODAL CONTROLS ──
   function openUploadModal() {
     document.getElementById('uploadModal').style.display = 'flex';
     document.getElementById('uploadStatus').textContent = '';
@@ -2112,7 +2134,7 @@
     document.getElementById('uploadMinutesForm').reset();
   }
 
-  // ── 18. BASE64 PDF UPLOAD HANDLER ──
+  // ── 18. ADD / UPLOAD MEETING RECORD ──
   document.getElementById('uploadMinutesForm').addEventListener('submit', function(e) {
     e.preventDefault();
     const fileInput = document.getElementById('mFile');
@@ -2120,23 +2142,20 @@
     const uploadBtn = document.getElementById('uploadBtn');
     const status = document.getElementById('uploadStatus');
 
-    if (!file) return;
-
     uploadBtn.disabled = true;
-    status.textContent = 'Uploading PDF and saving record...';
+    status.textContent = 'Saving meeting record...';
     status.style.color = 'var(--info)';
 
-    const reader = new FileReader();
-    reader.onload = async function() {
-      const base64Data = reader.result.split(',')[1];
+    const sendPayload = async (base64Data = "", fileName = "", fileType = "") => {
       const payload = {
         action: 'uploadMinutes',
-        meetingDate: document.getElementById('mDate').value,
-        title: document.getElementById('mTitle').value,
-        description: document.getElementById('mDesc').value,
-        attended: document.getElementById('mAttended').value,
-        fileName: file.name,
-        fileType: file.type,
+        meetingDate: document.getElementById('mDate').value.trim(),
+        title: document.getElementById('mTitle').value.trim(),
+        description: document.getElementById('mDesc').value.trim(),
+        attended: document.getElementById('mAttended').value.trim(),
+        status: document.getElementById('mStatus').value,
+        fileName: fileName,
+        fileType: fileType,
         fileData: base64Data
       };
 
@@ -2149,24 +2168,34 @@
         const result = await res.json();
 
         if (result.status === 'success') {
-          status.textContent = 'Uploaded successfully!';
+          status.textContent = 'Meeting saved successfully!';
           status.style.color = 'var(--success)';
           setTimeout(() => {
             closeUploadModal();
             loadDynamicData();
-          }, 1200);
+          }, 1000);
         } else {
           status.textContent = 'Error: ' + result.message;
           status.style.color = 'var(--danger)';
         }
       } catch (err) {
-        status.textContent = 'Upload failed. Check connection.';
+        status.textContent = 'Save failed. Check connection.';
         status.style.color = 'var(--danger)';
       } finally {
         uploadBtn.disabled = false;
       }
     };
-    reader.readAsDataURL(file);
+
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = function() {
+        const base64Data = reader.result.split(',')[1];
+        sendPayload(base64Data, file.name, file.type);
+      };
+      reader.readAsDataURL(file);
+    } else {
+      sendPayload();
+    }
   });
 </script>
 </body>
