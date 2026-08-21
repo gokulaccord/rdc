@@ -775,7 +775,7 @@
               <div class="card-title"><span class="icon">&#128276;</span> Latest notices</div>
               <div style="display:flex; gap:6px;">
                 <button class="btn btn-primary admin-only" onclick="openAddNoticeModal()">+ Add notice</button>
-                <button class="btn" onclick="showPage('notices', document.querySelectorAll('.nav-item')[10])">All notices</button>
+                <button class="btn" onclick="showPage('notices', document.querySelectorAll('.nav-item')[9])">All notices</button>
               </div>
             </div>
             <div id="dashboard-notices-container">
@@ -1217,7 +1217,7 @@
 
 <script>
   // ── 1. GOOGLE APPS SCRIPT URL ──
-  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzP1-qp7fmIfFFZPVKRNo85UOLwT0QoBr9hBhVrKCN9Vy5q7a1PZzHH5bD2S_cEi7KHdg/exec";
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzg8eKUOxX9-M34I_tiWRlYgvLaB6_kvjK1J1zWgklN9ii7BhIVWlEwS6nrLSHFrOoUxw/exec";
 
   // ── 2. MOBILE SIDEBAR DRAWER TOGGLE ──
   function toggleSidebar() {
@@ -1264,7 +1264,25 @@
     }
   });
 
-  // ── 6. LOGIN SUBMISSION HANDLER ──
+  // ── 6. IDLE SESSION TIMEOUT (5 MINUTES) ──
+  let idleTimer;
+  const IDLE_LIMIT = 5 * 60 * 1000; // 5 minutes in ms
+
+  function resetIdleTimer() {
+    if (!localStorage.getItem('gokul_user')) return; // Only monitor when logged in
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(() => {
+      alert("Session expired due to 5 minutes of inactivity.");
+      logout();
+    }, IDLE_LIMIT);
+  }
+
+  // Attach activity listeners
+  ['mousemove', 'keydown', 'mousedown', 'touchstart', 'scroll'].forEach(evt => {
+    window.addEventListener(evt, resetIdleTimer, true);
+  });
+
+  // ── 7. LOGIN SUBMISSION HANDLER ──
   document.getElementById('loginForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const btn = document.getElementById('loginBtn');
@@ -1310,7 +1328,7 @@
     }
   });
 
-  // ── 7. LAUNCH PORTAL & APPLY ADMIN RIGHTS ──
+  // ── 8. LAUNCH PORTAL & APPLY ADMIN RIGHTS ──
   function launchPortal(userName, userRole) {
     document.getElementById('login-screen').style.display = 'none';
     document.getElementById('portal-screen').style.display = 'block';
@@ -1334,10 +1352,11 @@
     const opts = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' };
     document.getElementById('live-date').textContent = now.toLocaleDateString('en-IN', opts);
 
+    resetIdleTimer(); // Initialize idle timer upon entry
     loadDynamicData();
   }
 
-  // ── 8. FETCH & DISPLAY ALL DYNAMIC MODULES ──
+  // ── 9. FETCH & DISPLAY ALL DYNAMIC MODULES ──
   async function loadDynamicData() {
     showLoader("Loading data from Server...");
     const container = document.getElementById('meetings-timeline-container');
@@ -1694,12 +1713,11 @@
           }
         }
 
-        // 8. Meetings Timeline (With Dynamic Status: Minutes Ready, Upcoming, Cancelled)
+        // 8. Meetings Timeline
         if (data.meetings && data.meetings.length > 0) {
           if (pill) pill.textContent = `${data.meetings.length} meetings held`;
           const list = data.meetings.slice().reverse();
 
-          // Helper to get meeting status badge
           const getMeetingPill = (status, hasPdf) => {
             const st = (status || (hasPdf ? "Minutes Ready" : "Upcoming")).toLowerCase().trim();
             if (st === "cancelled" || st === "canceled") return `<span class="pill pill-danger">Cancelled</span>`;
@@ -1707,7 +1725,6 @@
             return `<span class="pill pill-done">Minutes ready</span>`;
           };
 
-          // Dashboard Top 5 Recent Meetings
           if (dashContainer) {
             dashContainer.innerHTML = list.slice(0, 5).map((m) => {
               const hasPdf = m.pdfUrl && m.pdfUrl.startsWith('http');
@@ -1730,7 +1747,6 @@
             }).join('');
           }
 
-          // Full Meetings & Minutes Timeline Page
           if (container) {
             container.innerHTML = list.map((m) => {
               const hasPdf = m.pdfUrl && m.pdfUrl.startsWith('http');
@@ -1787,7 +1803,7 @@
     }
   }
 
-  // ── 9. ADD COMMITTEE MEMBER (ADMIN) ──
+  // ── 10. ADD COMMITTEE MEMBER (ADMIN) ──
   function openAddMemberModal() {
     document.getElementById('addMemberModal').style.display = 'flex';
     document.getElementById('memStatusMsg').textContent = '';
@@ -1844,7 +1860,7 @@
     }
   });
 
-  // ── 10. ADD LEGAL MILESTONE (ADMIN) ──
+  // ── 11. ADD LEGAL MILESTONE (ADMIN) ──
   function openAddMilestoneModal() {
     document.getElementById('addMilestoneModal').style.display = 'flex';
     document.getElementById('lmStatusMsg').textContent = '';
@@ -1900,7 +1916,7 @@
     }
   });
 
-  // ── 11. ADD NOTICE (ADMIN) ──
+  // ── 12. ADD NOTICE (ADMIN) ──
   function openAddNoticeModal() {
     document.getElementById('addNoticeModal').style.display = 'flex';
     document.getElementById('noticeStatusMsg').textContent = '';
@@ -1955,7 +1971,7 @@
     }
   });
 
-  // ── 12. UPLOAD GENERAL DOCUMENT (ADMIN) ──
+  // ── 13. UPLOAD GENERAL DOCUMENT (ADMIN) ──
   function openUploadDocModal() {
     document.getElementById('uploadDocModal').style.display = 'flex';
     document.getElementById('docUploadStatus').textContent = '';
@@ -2027,7 +2043,7 @@
     reader.readAsDataURL(file);
   });
 
-  // ── 13. EDIT NEXT MEETING BANNER HANDLER (ADMIN) ──
+  // ── 14. EDIT NEXT MEETING BANNER HANDLER (ADMIN) ──
   function openEditMeetingModal() {
     document.getElementById('editMeetingModal').style.display = 'flex';
     document.getElementById('editMeetingStatus').textContent = '';
@@ -2079,7 +2095,7 @@
     }
   });
 
-  // ── 14. PDF VIEWER MODAL CONTROLS ──
+  // ── 15. PDF VIEWER MODAL CONTROLS ──
   function openPdfViewer(previewUrl, title, originalUrl) {
     const modal = document.getElementById('pdfViewerModal');
     const frame = document.getElementById('pdfViewerFrame');
@@ -2105,14 +2121,14 @@
     }
   }
 
-  // ── 15. LOGOUT HANDLER ──
+  // ── 16. LOGOUT HANDLER ──
   function logout() {
     localStorage.removeItem('gokul_user');
     localStorage.removeItem('gokul_role');
     location.reload();
   }
 
-  // ── 16. NAVIGATION HANDLER (DRAWER AUTO-CLOSE ON MOBILE) ──
+  // ── 17. NAVIGATION HANDLER (DRAWER AUTO-CLOSE ON MOBILE) ──
   function showPage(id, navEl) {
     document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
     document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
@@ -2123,7 +2139,7 @@
     closeSidebar();
   }
 
-  // ── 17. UPLOAD / ADD MEETING MODAL CONTROLS ──
+  // ── 18. UPLOAD MINUTES MODAL CONTROLS ──
   function openUploadModal() {
     document.getElementById('uploadModal').style.display = 'flex';
     document.getElementById('uploadStatus').textContent = '';
@@ -2134,7 +2150,7 @@
     document.getElementById('uploadMinutesForm').reset();
   }
 
-  // ── 18. ADD / UPLOAD MEETING RECORD ──
+  // ── 19. BASE64 PDF UPLOAD HANDLER ──
   document.getElementById('uploadMinutesForm').addEventListener('submit', function(e) {
     e.preventDefault();
     const fileInput = document.getElementById('mFile');
