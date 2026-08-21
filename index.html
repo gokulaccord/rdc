@@ -42,6 +42,14 @@
     line-height: 1.6;
   }
 
+  /* ── ADMIN ACCESS CONTROL ── */
+  .admin-only {
+    display: none !important;
+  }
+  body.is-admin .admin-only {
+    display: inline-block !important;
+  }
+
   /* ── LOGIN OVERLAY ── */
   #login-screen {
     position: fixed;
@@ -241,7 +249,7 @@
   .stat-val { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 700; color: var(--navy); line-height: 1; }
   .stat-sub { font-size: 11px; color: var(--text3); margin-top: 4px; }
 
-  /* ── TWO COL ── */
+  /* ── TWO COL & THREE COL ── */
   .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
   .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
 
@@ -289,13 +297,14 @@
     white-space: nowrap;
   }
   .btn:hover { background: var(--cream); color: var(--navy); border-color: var(--steel); }
-  .btn-primary { background: var(--navy); color: white; border-color: var(--navy); font-size: 13px; padding: 8px 18px; }
+  .btn-primary { background: var(--navy); color: white; border-color: var(--navy); font-size: 12px; padding: 6px 14px; }
   .btn-primary:hover { background: var(--navy-mid); }
 
   /* ── ALERT ── */
   .alert {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
+    justify-content: space-between;
     gap: 10px;
     padding: 12px 16px;
     border-radius: 10px;
@@ -306,10 +315,9 @@
   .alert-warn { background: var(--amber-bg); color: var(--amber); border-color: #EF9F27; }
   .alert-info { background: var(--blue-bg); color: var(--blue); border-color: #85B7EB; }
   .alert-success { background: var(--green-bg); color: var(--green); border-color: #97C459; }
-  .alert-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+  .alert-icon { font-size: 16px; flex-shrink: 0; }
 
   /* ── TIMELINE ── */
-  .timeline { }
   .tl-item { display: flex; gap: 14px; }
   .tl-spine { display: flex; flex-direction: column; align-items: center; }
   .tl-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; margin-top: 3px; }
@@ -336,7 +344,6 @@
   .step-body { flex: 1; padding-top: 4px; }
   .step-title { font-size: 14px; font-weight: 500; color: var(--navy); }
   .step-desc { font-size: 12.5px; color: var(--text2); margin-top: 3px; line-height: 1.5; }
-  .step-note { font-size: 11.5px; color: var(--blue); margin-top: 4px; font-style: italic; }
   .prog-bar { height: 5px; background: #E2E8F0; border-radius: 4px; margin-top: 8px; overflow: hidden; }
   .prog-fill { height: 100%; background: #378ADD; border-radius: 4px; }
 
@@ -369,7 +376,6 @@
   }
   .member-name { font-size: 13px; font-weight: 500; color: var(--navy); }
   .member-flat { font-size: 11px; color: var(--text3); margin-top: 2px; }
-  .member-role { font-size: 11px; color: var(--steel); font-weight: 500; margin-top: 3px; }
 
   /* ── CONSENT TABLE ── */
   .consent-table { width: 100%; border-collapse: collapse; font-size: 13px; }
@@ -401,7 +407,6 @@
   .grievance-item:last-child { border-bottom: none; }
   .g-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
   .g-title { font-size: 13.5px; font-weight: 500; color: var(--navy); }
-  .g-flat { font-size: 12px; color: var(--text3); }
   .g-desc { font-size: 12.5px; color: var(--text2); }
   .g-response { font-size: 12px; background: var(--green-bg); color: var(--green); padding: 6px 10px; border-radius: 6px; margin-top: 6px; border-left: 3px solid var(--green); }
 
@@ -419,6 +424,33 @@
   .finance-label { color: var(--text2); }
   .finance-val { font-weight: 500; color: var(--navy); }
 
+  /* ── MODALS & DIALOGS ── */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1050;
+    padding: 16px;
+  }
+  .modal-box {
+    background: white;
+    border-radius: 12px;
+    padding: 24px;
+    width: 100%;
+    max-width: 480px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+  }
+  .modal-box h3 { margin-bottom: 16px; color: var(--navy); font-size: 17px; }
+  .modal-field { margin-bottom: 12px; text-align: left; }
+  .modal-field label { display: block; font-size: 12px; color: var(--text2); margin-bottom: 4px; font-weight: 500; }
+  .modal-field input, .modal-field textarea {
+    width: 100%; padding: 8px 10px; border: 1px solid #CBD5E1; border-radius: 6px; font-size: 13px; font-family: inherit;
+  }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+
   /* ── FOOTER ── */
   .site-footer {
     text-align: center;
@@ -435,12 +467,6 @@
     .two-col { grid-template-columns: 1fr; }
     .three-col { grid-template-columns: 1fr; }
   }
-  .admin-only {
-  display: none !important;
-}
-body.is-admin .admin-only {
-  display: inline-block !important;
-}
 </style>
 </head>
 <body>
@@ -471,8 +497,6 @@ body.is-admin .admin-only {
       <button type="submit" id="loginBtn" class="login-btn">Sign In</button>
     </form>
     <div id="login-msg"></div>
-	<!-- Example: This button will now only show for C-101 -->
-<button class="btn btn-primary admin-only">+ Add notice</button>
   </div>
 </div>
 
@@ -496,7 +520,7 @@ body.is-admin .admin-only {
       </div>
     </div>
     <div class="header-right">
-      <span class="stage-badge">&#9654; Stage 1 — Understanding Process</span>
+      <span class="stage-badge" id="header-stage-badge">&#9654; Stage 1 active</span>
       <div class="user-badge">
         <span id="logged-user-name">Member</span>
         <span class="logout-link" onclick="logout()">Logout</span>
@@ -558,8 +582,8 @@ body.is-admin .admin-only {
       <div class="sidebar-section">
         <div class="sidebar-label">Overall progress</div>
         <div class="sidebar-progress">
-          <div class="progress-label">Stage 1 of 8 — 0%</div>
-          <div class="progress-track"><div class="progress-fill" style="width:0%"></div></div>
+          <div class="progress-label" id="sidebar-progress-label">Stage 0 of 8 — 0%</div>
+          <div class="progress-track"><div class="progress-fill" id="sidebar-progress-bar" style="width:0%"></div></div>
         </div>
       </div>
     </nav>
@@ -572,99 +596,68 @@ body.is-admin .admin-only {
         <div class="page-title">Dashboard</div>
         <div class="page-sub">Live overview of Gokul Accord CHS Ltd redevelopment — last updated May 2026</div>
 
+        <!-- DYNAMIC NEXT MEETING ALERT -->
         <div class="alert alert-warn">
-          <span class="alert-icon">&#9888;</span>
-          <span><strong>Next RDC Meeting:</strong> on 30/05/2026. Agenda — Discuss about Meeting held with diff. Society who are going/done Redevelopment &amp; give Advt. for PMC.</span>
+          <div style="display:flex; align-items:flex-start; gap:10px; flex:1;">
+            <span class="alert-icon">&#9888;</span>
+            <span id="next-meeting-banner-text"><strong>Next RDC Meeting:</strong> Loading details...</span>
+          </div>
+          <button class="btn btn-primary admin-only" onclick="openEditMeetingModal()" style="font-size:11px; padding:4px 10px;">&#9998; Edit Next Meeting</button>
         </div>
 
+        <!-- DYNAMIC STAT GRID -->
         <div class="stat-grid">
+          <!-- Card 1: Total flats/Shops -->
           <div class="stat-card">
             <div class="stat-label">Total flats/Shops</div>
-            <div class="stat-val">162/16</div>
+            <div class="stat-val" id="stat-flats-shops">0/0</div>
             <div class="stat-sub">Update in settings</div>
           </div>
+
+          <!-- Card 2: Members Consented -->
           <div class="stat-card">
             <div class="stat-label">Members consented</div>
-            <div class="stat-val">107</div>
-            <div class="stat-sub">See consent tracker</div>
+            <div class="stat-val" id="stat-consented" style="color:var(--green)">0</div>
+            <div class="stat-sub" style="cursor:pointer; color:var(--steel);" onclick="showPage('consent', document.querySelectorAll('.nav-item')[3])">See consent tracker &rarr;</div>
           </div>
+
+          <!-- Card 3: Meetings Held -->
           <div class="stat-card">
             <div class="stat-label">Meetings held</div>
-            <div class="stat-val">2</div>
+            <div class="stat-val" id="stat-meetings-held">0</div>
             <div class="stat-sub">Since April 2026</div>
           </div>
+
+          <!-- Card 4: Current Stage -->
           <div class="stat-card">
             <div class="stat-label">Current stage</div>
-            <div class="stat-val">0 / 8</div>
-            <div class="stat-sub">Initial Stage</div>
+            <div class="stat-val" id="stat-current-stage">0 / 0</div>
+            <div class="stat-sub" id="stat-stage-subtitle">Initial Stage</div>
           </div>
         </div>
 
         <div class="two-col">
+          <!-- DYNAMIC DASHBOARD STAGES CARD -->
           <div class="card">
             <div class="card-header">
               <div class="card-title"><span class="icon">&#128200;</span> Redevelopment stages</div>
-              <span class="pill pill-active">Stage 1 active</span>
+              <span class="pill pill-active" id="dash-stage-badge">Stage 1 active</span>
             </div>
-            <div class="stage-step">
-              <div class="step-num step-done">&#10003;</div>
-              <div class="step-body">
-                <div class="step-title">1. SGM resolution + RDC formed</div>
-                <div class="step-desc">Passed with &gt;75% consent</div>
-              </div>
-            </div>
-            <div class="stage-step">
-              <div class="step-num step-active">2</div>
-              <div class="step-body">
-                <div class="step-title">2. Structural audit</div>
-              </div>
-            </div>
-            <div class="stage-step">
-              <div class="step-num step-future">3</div>
-              <div class="step-body">
-                <div class="step-title">3. PMC appointment + RFP + developer selection</div>
-              </div>
-            </div>
-            <div class="stage-step">
-              <div class="step-num step-future">4</div>
-              <div class="step-body">
-                <div class="step-title">4. Development Agreement signing</div>
-                <div class="step-desc">Pending developer selection</div>
-              </div>
-            </div>
-            <div class="stage-step" style="margin-bottom:0">
-              <div class="step-num step-future">5+</div>
-              <div class="step-body">
-                <div class="step-title">5–8. MCGM approvals → Construction → OC</div>
-                <div class="step-desc">Future stages pending</div>
-              </div>
+            <div id="dashboard-stages-container">
+              <p style="font-size:13px; color:var(--text3);">Loading stages from Google Sheets...</p>
             </div>
           </div>
 
+          <!-- DYNAMIC RECENT MEETINGS -->
           <div class="card">
             <div class="card-header">
               <div class="card-title"><span class="icon">&#128197;</span> Recent meetings</div>
               <button class="btn" onclick="showPage('meetings', document.querySelectorAll('.nav-item')[1])">View all</button>
             </div>
-            <div class="table-row">
-              <span class="row-main">SGM — Consent vote</span>
-              <span class="pill pill-done">Minutes ready</span>
-            </div>
-            <div class="table-row">
-              <span class="row-main">SGM — Committee formation</span>
-              <span class="pill pill-done">Minutes ready</span>
-            </div>
-            <div class="table-row">
-              <span class="row-main">RDC Meeting #1 — Roles &amp; Responsibilities</span>
-              <span class="pill pill-done">Minutes ready</span>
-            </div>
-            <div class="table-row">
-              <span class="row-main">RDC Meeting #2 — Step of RD, Index II &amp; Property Card</span>
-              <span class="pill pill-done">Minutes ready</span>
-            </div>
-            <div class="table-row">
-              <span class="row-main">RDC Meeting #3 — on 30th May 2026</span>
-              <span class="pill pill-warn">Upcoming</span>
+            <div id="dashboard-recent-meetings">
+              <div class="table-row">
+                <span class="row-main">Loading recent meetings...</span>
+              </div>
             </div>
           </div>
         </div>
@@ -679,25 +672,29 @@ body.is-admin .admin-only {
               <span class="doc-icon">&#128196;</span>
               <span class="doc-name">Minutes — RDC Meeting #2</span>
               <span class="doc-meta">16 May 2026</span>
-              <button class="btn">View</button>
+              <button class="btn" onclick="showPage('meetings', document.querySelectorAll('.nav-item')[1])">View</button>
             </div>
             <div class="doc-row">
               <span class="doc-icon">&#128196;</span>
               <span class="doc-name">Minutes — RDC Meeting #1</span>
               <span class="doc-meta">18 Apr 2026</span>
-              <button class="btn">View</button>
+              <button class="btn" onclick="showPage('meetings', document.querySelectorAll('.nav-item')[1])">View</button>
             </div>
             <div class="doc-row">
               <span class="doc-icon">&#128196;</span>
               <span class="doc-name">SGM Consent Register</span>
               <span class="doc-meta">March 2026</span>
-              <button class="btn">View</button>
+              <button class="btn" onclick="showPage('consent', document.querySelectorAll('.nav-item')[3])">View</button>
             </div>
           </div>
+
           <div class="card">
             <div class="card-header">
               <div class="card-title"><span class="icon">&#128276;</span> Latest notices</div>
-              <button class="btn" onclick="showPage('notices', document.querySelectorAll('.nav-item')[10])">All notices</button>
+              <div style="display:flex; gap:8px;">
+                <button class="btn btn-primary admin-only" onclick="showPage('notices', document.querySelectorAll('.nav-item')[10])">+ Add notice</button>
+                <button class="btn" onclick="showPage('notices', document.querySelectorAll('.nav-item')[10])">All notices</button>
+              </div>
             </div>
             <div class="table-row">
               <div>
@@ -720,49 +717,18 @@ body.is-admin .admin-only {
       <!-- MEETINGS -->
       <div id="page-meetings" class="page">
         <div class="page-title">Meetings &amp; Minutes</div>
-        <div class="page-sub">Complete date-wise log of all RDC and General Body meetings with downloadable minutes</div>
+        <div class="page-sub">Complete date-wise log of all RDC and General Body meetings with viewable &amp; downloadable minutes</div>
 
         <div class="card">
           <div class="card-header">
             <div class="card-title"><span class="icon">&#128197;</span> Meeting timeline</div>
-            <span class="pill pill-pending">2 meetings held</span>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <span id="meetings-count-pill" class="pill pill-pending">Loading meetings...</span>
+              <button class="btn btn-primary admin-only" onclick="openUploadModal()">+ Upload Minutes (PDF)</button>
+            </div>
           </div>
-          <div class="timeline">
-            <div class="tl-item">
-              <div class="tl-spine"><div class="tl-dot tl-dot-future"></div></div>
-              <div class="tl-body">
-                <div class="tl-date">30th May 2026</div>
-                <div class="tl-title">RDC Meeting #3 — Society Interaction &amp; PMC Advt.</div>
-                <div class="tl-desc">Agenda: Discuss issues faced by nearby societies and draft PMC advertisement.</div>
-                <div class="tl-actions"><span class="pill pill-warn">Upcoming</span></div>
-              </div>
-            </div>
-            <div class="tl-item">
-              <div class="tl-spine"><div class="tl-dot tl-dot-done"></div><div class="tl-connector"></div></div>
-              <div class="tl-body">
-                <div class="tl-date">16 May 2026</div>
-                <div class="tl-title">RDC Meeting #2 — Redevelopment Steps, Index II &amp; Property Card</div>
-                <div class="tl-desc">Discussed step of Redevelopment, DC Registration (Index II) &amp; Property Card Status.</div>
-                <div class="tl-actions">
-                  <span class="pill pill-done">Minutes uploaded</span>
-                  <button class="btn">&#128190; Download PDF</button>
-                  <span class="row-meta" style="font-size:11px">Attended: 6/10 members</span>
-                </div>
-              </div>
-            </div>
-            <div class="tl-item">
-              <div class="tl-spine"><div class="tl-dot tl-dot-done"></div><div class="tl-connector"></div></div>
-              <div class="tl-body">
-                <div class="tl-date">18 April 2026</div>
-                <div class="tl-title">RDC Meeting #1 — Committee Roles &amp; Responsibilities</div>
-                <div class="tl-desc">Discussed initial stages of redevelopment and member responsibilities.</div>
-                <div class="tl-actions">
-                  <span class="pill pill-done">Minutes uploaded</span>
-                  <button class="btn">&#128190; Download PDF</button>
-                  <span class="row-meta" style="font-size:11px">Attended: 5/10 members</span>
-                </div>
-              </div>
-            </div>
+          <div class="timeline" id="meetings-timeline-container">
+            <!-- Dynamic items load here from Google Sheets -->
           </div>
         </div>
       </div>
@@ -771,31 +737,14 @@ body.is-admin .admin-only {
       <div id="page-stages" class="page">
         <div class="page-title">Redevelopment Stages</div>
         <div class="page-sub">Complete 8-stage process for Mumbai CHS redevelopment under MCS Act 1960 &amp; MCGM DCR 2034</div>
-        <div class="card">
-          <div class="stage-step">
-            <div class="step-num step-done">&#10003;</div> 
-            <div class="step-body"> 
-              <div class="step-title">Stage 1 — SGM resolution + RDC committee election</div> 
-              <div class="step-desc">Special General Body Meeting held. &ge;75% member consent obtained per MCS Act.</div> 
-              <div style="margin-top:8px"><span class="pill pill-done">Completed</span></div> 
-            </div> 
-          </div> 
-          <div class="stage-step"> 
-            <div class="step-num step-active">2</div>
-            <div class="step-body">
-              <div class="step-title">Stage 2 — Structural / technical audit</div>
-              <div class="step-desc">Independent structural engineer inspection and review underway.</div>
-              <div class="prog-bar"><div class="prog-fill" style="width:80%"></div></div>
-              <div style="margin-top:8px"><span class="pill pill-active">In progress</span></div>
-            </div>
-          </div>
-          <div class="stage-step">
-            <div class="step-num step-future">3</div>
-            <div class="step-body">
-              <div class="step-title">Stage 3 — PMC appointment · RFP issue · Developer selection</div>
-              <div style="margin-top:8px"><span class="pill pill-pending">Pending</span></div>
-            </div>
-          </div>
+        
+        <div class="alert alert-info">
+          <span class="alert-icon">&#8505;</span>
+          <span>Stages are dynamically updated by the RDC committee. All progress is audited against statutory guidelines.</span>
+        </div>
+
+        <div class="card" id="full-stages-container">
+          <!-- Dynamic stages render here from Google Sheets -->
         </div>
       </div>
 
@@ -873,9 +822,9 @@ body.is-admin .admin-only {
         <div class="page-title">Document Repository</div>
         <div class="page-sub">All society, legal, RDC and regulatory documents</div>
         <div class="card">
-          <div class="doc-row"><span class="doc-icon">&#128196;</span><span class="doc-name">SGM Consent Register</span><button class="btn">View</button></div>
-          <div class="doc-row"><span class="doc-icon">&#128196;</span><span class="doc-name">Minutes — RDC Meeting #2</span><button class="btn">View</button></div>
-          <div class="doc-row"><span class="doc-icon">&#128196;</span><span class="doc-name">Minutes — RDC Meeting #1</span><button class="btn">View</button></div>
+          <div class="doc-row"><span class="doc-icon">&#128196;</span><span class="doc-name">SGM Consent Register</span><button class="btn" onclick="showPage('consent', document.querySelectorAll('.nav-item')[3])">View</button></div>
+          <div class="doc-row"><span class="doc-icon">&#128196;</span><span class="doc-name">Minutes — RDC Meeting #2</span><button class="btn" onclick="showPage('meetings', document.querySelectorAll('.nav-item')[1])">View</button></div>
+          <div class="doc-row"><span class="doc-icon">&#128196;</span><span class="doc-name">Minutes — RDC Meeting #1</span><button class="btn" onclick="showPage('meetings', document.querySelectorAll('.nav-item')[1])">View</button></div>
         </div>
       </div>
 
@@ -886,7 +835,7 @@ body.is-admin .admin-only {
         <div class="card">
           <div class="members-grid">
             <div class="member-card"><div class="avatar">GB</div><div class="member-name">Gaurav Bashkuwa</div><div class="member-flat">A-404</div></div>
-			    <div class="member-card"><div class="avatar">RS</div><div class="member-name">Rajesh Shrivastav</div><div class="member-flat">A-501</div></div>
+            <div class="member-card"><div class="avatar">RS</div><div class="member-name">Rajesh Shrivastav</div><div class="member-flat">A-501</div></div>
             <div class="member-card"><div class="avatar">RS</div><div class="member-name">Rajesh Shrivastava</div><div class="member-flat">A-504</div></div>
             <div class="member-card"><div class="avatar">SS</div><div class="member-name">Shankar Shetye</div><div class="member-flat">B-401</div></div>
             <div class="member-card"><div class="avatar">MP</div><div class="member-name">Murji Patel</div><div class="member-flat">B-604</div></div>
@@ -905,6 +854,10 @@ body.is-admin .admin-only {
         <div class="page-title">Notices &amp; Circulars</div>
         <div class="page-sub">Official communications from the RDC committee</div>
         <div class="card">
+          <div class="card-header">
+            <div class="card-title"><span class="icon">&#128276;</span> All notices</div>
+            <button class="btn btn-primary admin-only">+ Add notice</button>
+          </div>
           <div class="notice-item">
             <div class="notice-date">30th May 2026</div>
             <div class="notice-body">
@@ -941,19 +894,96 @@ body.is-admin .admin-only {
   </footer>
 </div>
 
-<script>
-  // ── PASTE YOUR APPS SCRIPT URL HERE ──
-  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbycqw8RkRNVjCl6xSdOKiD_HkkHNz7ZY7Fd-gBmsQLRFu-zFgzmxz20180PL5gHKHo2kg/exec";
+<!-- ══════════════════════════════
+     UPLOAD MINUTES MODAL (ADMIN)
+══════════════════════════════ -->
+<div id="uploadModal" class="modal-overlay">
+  <div class="modal-box">
+    <h3>Upload Meeting Minutes (PDF)</h3>
+    <form id="uploadMinutesForm">
+      <div class="modal-field">
+        <label>Meeting Date</label>
+        <input type="text" id="mDate" placeholder="e.g. 30 May 2026" required />
+      </div>
+      <div class="modal-field">
+        <label>Meeting Title</label>
+        <input type="text" id="mTitle" placeholder="e.g. RDC Meeting #3 — Society Discussion" required />
+      </div>
+      <div class="modal-field">
+        <label>Agenda / Decisions Summary</label>
+        <textarea id="mDesc" rows="3" placeholder="Brief summary of key decisions" required></textarea>
+      </div>
+      <div class="modal-field">
+        <label>Attendance</label>
+        <input type="text" id="mAttended" placeholder="e.g. 7/10 members" />
+      </div>
+      <div class="modal-field">
+        <label>Select PDF File</label>
+        <input type="file" id="mFile" accept=".pdf" required />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" onclick="closeUploadModal()">Cancel</button>
+        <button type="submit" id="uploadBtn" class="btn btn-primary">Upload &amp; Save</button>
+      </div>
+    </form>
+    <div id="uploadStatus" style="font-size:12px; margin-top:12px; text-align:center; font-weight:500;"></div>
+  </div>
+</div>
 
-  // Check existing session
+<!-- ══════════════════════════════
+     EDIT NEXT MEETING MODAL (ADMIN)
+══════════════════════════════ -->
+<div id="editMeetingModal" class="modal-overlay">
+  <div class="modal-box">
+    <h3>Update Next Upcoming Meeting</h3>
+    <form id="editMeetingForm">
+      <div class="modal-field">
+        <label>Next Meeting Banner Content</label>
+        <textarea id="nextMeetingInput" rows="4" placeholder="e.g. on 30/05/2026. Agenda — Discuss about Meeting held with diff. Society..." required></textarea>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" onclick="closeEditMeetingModal()">Cancel</button>
+        <button type="submit" id="saveMeetingBtn" class="btn btn-primary">Update Banner</button>
+      </div>
+    </form>
+    <div id="editMeetingStatus" style="font-size:12px; margin-top:12px; text-align:center; font-weight:500;"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     PDF VIEWER DIALOG MODAL (CENTER)
+══════════════════════════════ -->
+<div id="pdfViewerModal" class="modal-overlay" onclick="closePdfViewerOnOverlay(event)">
+  <div class="modal-box" style="max-width: 920px; width: 95%; height: 86vh; display: flex; flex-direction: column; padding: 18px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 8px;">
+      <h3 id="pdfViewerTitle" style="margin: 0; color: var(--navy); font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 80%;">Document Viewer</h3>
+      <div style="display: flex; gap: 8px; align-items: center;">
+        <a id="pdfViewerDownloadBtn" href="#" target="_blank" style="text-decoration:none;">
+          <button class="btn">&#128190; Download</button>
+        </a>
+        <button type="button" class="btn btn-primary" onclick="closePdfViewer()">&#10005; Close</button>
+      </div>
+    </div>
+    <div style="flex: 1; width: 100%; border-radius: 8px; overflow: hidden; background: #525659;">
+      <iframe id="pdfViewerFrame" src="" style="width: 100%; height: 100%; border: none;"></iframe>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ── 1. GOOGLE APPS SCRIPT URL ──
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyBz99iVCOkdbS75QzNLBkxjXTh0bm-uMuPisIotR2FVa0h3Hc58wHy-rFvhS-Ou4JA8g/exec";
+
+  // ── 2. AUTO-LOGIN ON PAGE LOAD ──
   window.addEventListener('DOMContentLoaded', () => {
     const sessionUser = localStorage.getItem('gokul_user');
+    const sessionRole = localStorage.getItem('gokul_role') || 'Member';
     if (sessionUser) {
-      launchPortal(sessionUser);
+      launchPortal(sessionUser, sessionRole);
     }
   });
 
-  // Login handler
+  // ── 3. LOGIN SUBMISSION HANDLER ──
   document.getElementById('loginForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const btn = document.getElementById('loginBtn');
@@ -964,6 +994,7 @@ body.is-admin .admin-only {
     btn.disabled = true;
 
     const payload = {
+      action: "login",
       username: document.getElementById('userInp').value,
       password: document.getElementById('passInp').value
     };
@@ -979,8 +1010,11 @@ body.is-admin .admin-only {
       if (data.status === 'success') {
         msg.className = "msg-success";
         msg.textContent = "Access Granted. Loading portal...";
+        
         localStorage.setItem('gokul_user', data.name);
-        setTimeout(() => launchPortal(data.name), 400);
+        localStorage.setItem('gokul_role', data.role || 'Member');
+        
+        setTimeout(() => launchPortal(data.name, data.role || 'Member'), 400);
       } else {
         msg.className = "msg-error";
         msg.textContent = data.message || "Invalid credentials.";
@@ -993,51 +1027,14 @@ body.is-admin .admin-only {
     }
   });
 
-  function launchPortal(userName) {
-    document.getElementById('login-screen').style.display = 'none';
-    document.getElementById('portal-screen').style.display = 'block';
-    document.getElementById('logged-user-name').textContent = userName;
-
-    const now = new Date();
-    const opts = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-    document.getElementById('live-date').textContent = now.toLocaleDateString('en-IN', opts);
-    document.getElementById('footer-year').textContent = now.getFullYear() + ' \u00A9 Gokul Accord CHS Ltd';
-  }
-
-  function logout() {
-    localStorage.removeItem('gokul_user');
-    location.reload();
-  }
-
-  function showPage(id, navEl) {
-    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-    const target = document.getElementById('page-' + id);
-    if (target) target.classList.add('active');
-    if (navEl) navEl.classList.add('active');
-    window.scrollTo(0, 0);
-  }
-  // On login success:
-  if (data.status === 'success') {
-    msg.className = "msg-success";
-    msg.textContent = "Access Granted. Loading portal...";
-    
-    // Save user info and role
-    localStorage.setItem('gokul_user', data.name);
-    localStorage.setItem('gokul_role', data.role);
-    
-    setTimeout(() => launchPortal(data.name, data.role), 400);
-  }
-
+  // ── 4. LAUNCH PORTAL & APPLY ADMIN RIGHTS ──
   function launchPortal(userName, userRole) {
     document.getElementById('login-screen').style.display = 'none';
     document.getElementById('portal-screen').style.display = 'block';
     
-    // Display name and role badge
     const badgeText = userRole === 'Admin' ? `${userName} (Admin)` : userName;
     document.getElementById('logged-user-name').textContent = badgeText;
 
-    // Toggle admin buttons visibility
     if (userRole === 'Admin') {
       document.body.classList.add('is-admin');
     } else {
@@ -1048,23 +1045,362 @@ body.is-admin .admin-only {
     const opts = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
     document.getElementById('live-date').textContent = now.toLocaleDateString('en-IN', opts);
     document.getElementById('footer-year').textContent = now.getFullYear() + ' \u00A9 Gokul Accord CHS Ltd';
+
+    // Fetch dynamic meetings, stats, settings, and redevelopment stages
+    loadDynamicData();
   }
 
-  // Check existing session on page refresh
-  window.addEventListener('DOMContentLoaded', () => {
-    const sessionUser = localStorage.getItem('gokul_user');
-    const sessionRole = localStorage.getItem('gokul_role') || 'Member';
-    if (sessionUser) {
-      launchPortal(sessionUser, sessionRole);
+  // ── 5. FETCH & DISPLAY STATS, MEETINGS, STAGES & BANNER ──
+  async function loadDynamicData() {
+    const container = document.getElementById('meetings-timeline-container');
+    const dashContainer = document.getElementById('dashboard-recent-meetings');
+    const dashStages = document.getElementById('dashboard-stages-container');
+    const fullStages = document.getElementById('full-stages-container');
+    const pill = document.getElementById('meetings-count-pill');
+    const nextMeetingBanner = document.getElementById('next-meeting-banner-text');
+    const headerStageBadge = document.getElementById('header-stage-badge');
+    const dashStageBadge = document.getElementById('dash-stage-badge');
+
+    // Stat card DOM elements
+    const elFlatsShops = document.getElementById('stat-flats-shops');
+    const elConsented = document.getElementById('stat-consented');
+    const elMeetingsHeld = document.getElementById('stat-meetings-held');
+    const elCurrentStage = document.getElementById('stat-current-stage');
+    const elStageSubtitle = document.getElementById('stat-stage-subtitle');
+    const elSidebarProgLabel = document.getElementById('sidebar-progress-label');
+    const elSidebarProgBar = document.getElementById('sidebar-progress-bar');
+
+    try {
+      const res = await fetch(SCRIPT_URL);
+      const data = await res.json();
+
+      if (data.status === 'success') {
+        // 1. Update Dashboard Stat Cards & Progress Trackers
+        if (data.stats) {
+          if (elFlatsShops) elFlatsShops.textContent = `${data.stats.totalFlats}/${data.stats.totalShops}`;
+          if (elConsented) elConsented.textContent = data.stats.consentedCount;
+          if (elMeetingsHeld) elMeetingsHeld.textContent = data.stats.meetingsHeld;
+          if (elCurrentStage) elCurrentStage.textContent = data.stats.currentStage;
+          if (elStageSubtitle) elStageSubtitle.textContent = data.stats.stageSubtitle;
+
+          // Sync Header & Sidebar Progress
+          if (headerStageBadge) headerStageBadge.innerHTML = `&#9654; ${data.stats.activeStageBadge}`;
+          if (dashStageBadge) dashStageBadge.textContent = data.stats.activeStageBadge;
+          if (elSidebarProgLabel) elSidebarProgLabel.textContent = `Stage ${data.stats.currentStage} — ${data.stats.progressPercent}%`;
+          if (elSidebarProgBar) elSidebarProgBar.style.width = `${data.stats.progressPercent}%`;
+        }
+
+        // 2. Update Next Meeting Banner
+        if (data.nextMeeting && nextMeetingBanner) {
+          nextMeetingBanner.innerHTML = `<strong>Next RDC Meeting:</strong> ${data.nextMeeting}`;
+          const nextInput = document.getElementById('nextMeetingInput');
+          if (nextInput) nextInput.value = data.nextMeeting;
+        }
+
+        // 3. Render Dynamic Redevelopment Stages
+        if (data.stages && data.stages.length > 0) {
+          if (dashStages) {
+            dashStages.innerHTML = data.stages.map((st) => {
+              let numHtml = '';
+              const statusLower = st.status.toLowerCase();
+
+              if (statusLower === 'completed') {
+                numHtml = `<div class="step-num step-done">&#10003;</div>`;
+              } else if (statusLower === 'in progress') {
+                numHtml = `<div class="step-num step-active">${st.num}</div>`;
+              } else {
+                numHtml = `<div class="step-num step-future">${st.num}</div>`;
+              }
+
+              const descHtml = st.desc ? `<div class="step-desc">${st.desc}</div>` : '';
+
+              return `
+                <div class="stage-step">
+                  ${numHtml}
+                  <div class="step-body">
+                    <div class="step-title">${st.num}. ${st.title}</div>
+                    ${descHtml}
+                  </div>
+                </div>
+              `;
+            }).join('');
+          }
+
+          if (fullStages) {
+            fullStages.innerHTML = data.stages.map((st) => {
+              let numHtml = '';
+              let pillHtml = '';
+              const statusLower = st.status.toLowerCase();
+
+              if (statusLower === 'completed') {
+                numHtml = `<div class="step-num step-done">&#10003;</div>`;
+                pillHtml = `<div style="margin-top:8px"><span class="pill pill-done">Completed</span></div>`;
+              } else if (statusLower === 'in progress') {
+                numHtml = `<div class="step-num step-active">${st.num}</div>`;
+                pillHtml = `
+                  <div class="prog-bar"><div class="prog-fill" style="width:65%"></div></div>
+                  <div style="margin-top:8px"><span class="pill pill-active">In progress</span></div>
+                `;
+              } else {
+                numHtml = `<div class="step-num step-future">${st.num}</div>`;
+                pillHtml = `<div style="margin-top:8px"><span class="pill pill-pending">Pending</span></div>`;
+              }
+
+              const descHtml = st.desc ? `<div class="step-desc">${st.desc}</div>` : '';
+
+              return `
+                <div class="stage-step">
+                  ${numHtml}
+                  <div class="step-body">
+                    <div class="step-title">Stage ${st.num} — ${st.title}</div>
+                    ${descHtml}
+                    ${pillHtml}
+                  </div>
+                </div>
+              `;
+            }).join('');
+          }
+        }
+
+        // 4. Render Meetings (Top 5 on Dashboard & Full Timeline)
+        if (data.meetings && data.meetings.length > 0) {
+          if (pill) pill.textContent = `${data.meetings.length} meetings held`;
+          const list = data.meetings.slice().reverse();
+
+          if (dashContainer) {
+            dashContainer.innerHTML = list.slice(0, 5).map((m) => {
+              let actionPill = `<span class="pill pill-warn">Upcoming</span>`;
+
+              if (m.pdfUrl && m.pdfUrl.startsWith('http')) {
+                const previewUrl = m.pdfUrl.replace(/\/view(\?.*)?$/, '/preview');
+                const safeTitle = m.title.replace(/'/g, "\\'");
+
+                actionPill = `
+                  <div style="display:flex; gap:6px; align-items:center;">
+                    <button class="btn" style="padding: 2px 8px; font-size: 11px;" onclick="openPdfViewer('${previewUrl}', '${safeTitle}', '${m.pdfUrl}')">&#128065; View</button>
+                    <span class="pill pill-done">Minutes ready</span>
+                  </div>
+                `;
+              }
+
+              return `
+                <div class="table-row">
+                  <span class="row-main">${m.title}</span>
+                  ${actionPill}
+                </div>
+              `;
+            }).join('');
+          }
+
+          if (container) {
+            container.innerHTML = list.map((m) => {
+              let buttons = `<span class="pill pill-pending">No PDF attached</span>`;
+
+              if (m.pdfUrl && m.pdfUrl.startsWith('http')) {
+                const previewUrl = m.pdfUrl.replace(/\/view(\?.*)?$/, '/preview');
+                const safeTitle = m.title.replace(/'/g, "\\'");
+
+                buttons = `
+                  <button class="btn" onclick="openPdfViewer('${previewUrl}', '${safeTitle}', '${m.pdfUrl}')">&#128065; View</button>
+                  <a href="${m.pdfUrl}" target="_blank" style="text-decoration:none;">
+                    <button class="btn">&#128190; Download</button>
+                  </a>
+                `;
+              }
+
+              const attendance = m.attended 
+                ? `<span class="row-meta" style="font-size:11px">Attended: ${m.attended}</span>` 
+                : '';
+
+              return `
+                <div class="tl-item">
+                  <div class="tl-spine">
+                    <div class="tl-dot tl-dot-done"></div>
+                    <div class="tl-connector"></div>
+                  </div>
+                  <div class="tl-body">
+                    <div class="tl-date">${m.date}</div>
+                    <div class="tl-title">${m.title}</div>
+                    <div class="tl-desc">${m.desc}</div>
+                    <div class="tl-actions">
+                      <span class="pill pill-done">Minutes uploaded</span>
+                      ${buttons}
+                      ${attendance}
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('');
+          }
+        }
+      }
+    } catch (err) {
+      console.error("Could not load dynamic data:", err);
+    }
+  }
+
+  // ── 6. EDIT NEXT MEETING BANNER HANDLER (ADMIN) ──
+  function openEditMeetingModal() {
+    document.getElementById('editMeetingModal').style.display = 'flex';
+    document.getElementById('editMeetingStatus').textContent = '';
+  }
+
+  function closeEditMeetingModal() {
+    document.getElementById('editMeetingModal').style.display = 'none';
+  }
+
+  document.getElementById('editMeetingForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('saveMeetingBtn');
+    const status = document.getElementById('editMeetingStatus');
+    const textVal = document.getElementById('nextMeetingInput').value.trim();
+
+    btn.disabled = true;
+    status.textContent = 'Updating banner in Google Sheets...';
+    status.style.color = 'var(--blue)';
+
+    const payload = {
+      action: 'updateNextMeeting',
+      nextMeetingText: textVal
+    };
+
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      const result = await res.json();
+
+      if (result.status === 'success') {
+        status.textContent = 'Updated successfully!';
+        status.style.color = 'var(--green)';
+        setTimeout(() => {
+          closeEditMeetingModal();
+          loadDynamicData();
+        }, 800);
+      } else {
+        status.textContent = 'Error: ' + result.message;
+        status.style.color = 'var(--red)';
+      }
+    } catch (err) {
+      status.textContent = 'Failed to update. Check connection.';
+      status.style.color = 'var(--red)';
+    } finally {
+      btn.disabled = false;
     }
   });
 
+  // ── 7. PDF VIEWER MODAL CONTROLS ──
+  function openPdfViewer(previewUrl, title, originalUrl) {
+    const modal = document.getElementById('pdfViewerModal');
+    const frame = document.getElementById('pdfViewerFrame');
+    const titleEl = document.getElementById('pdfViewerTitle');
+    const dlBtn = document.getElementById('pdfViewerDownloadBtn');
+
+    if (titleEl) titleEl.textContent = title || 'Document Viewer';
+    if (dlBtn) dlBtn.href = originalUrl || previewUrl;
+    if (frame) frame.src = previewUrl;
+    if (modal) modal.style.display = 'flex';
+  }
+
+  function closePdfViewer() {
+    const modal = document.getElementById('pdfViewerModal');
+    const frame = document.getElementById('pdfViewerFrame');
+    if (frame) frame.src = '';
+    if (modal) modal.style.display = 'none';
+  }
+
+  function closePdfViewerOnOverlay(e) {
+    if (e.target.id === 'pdfViewerModal') {
+      closePdfViewer();
+    }
+  }
+
+  // ── 8. LOGOUT HANDLER ──
   function logout() {
     localStorage.removeItem('gokul_user');
     localStorage.removeItem('gokul_role');
     location.reload();
   }
-</script>
 
+  // ── 9. NAVIGATION HANDLER ──
+  function showPage(id, navEl) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    const target = document.getElementById('page-' + id);
+    if (target) target.classList.add('active');
+    if (navEl) navEl.classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  // ── 10. UPLOAD MINUTES MODAL CONTROLS ──
+  function openUploadModal() {
+    document.getElementById('uploadModal').style.display = 'flex';
+    document.getElementById('uploadStatus').textContent = '';
+  }
+
+  function closeUploadModal() {
+    document.getElementById('uploadModal').style.display = 'none';
+    document.getElementById('uploadMinutesForm').reset();
+  }
+
+  // ── 11. BASE64 PDF UPLOAD HANDLER ──
+  document.getElementById('uploadMinutesForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const fileInput = document.getElementById('mFile');
+    const file = fileInput.files[0];
+    const uploadBtn = document.getElementById('uploadBtn');
+    const status = document.getElementById('uploadStatus');
+
+    if (!file) return;
+
+    uploadBtn.disabled = true;
+    status.textContent = 'Uploading PDF to Google Drive & saving record...';
+    status.style.color = 'var(--blue)';
+
+    const reader = new FileReader();
+    reader.onload = async function() {
+      const base64Data = reader.result.split(',')[1];
+      const payload = {
+        action: 'uploadMinutes',
+        meetingDate: document.getElementById('mDate').value,
+        title: document.getElementById('mTitle').value,
+        description: document.getElementById('mDesc').value,
+        attended: document.getElementById('mAttended').value,
+        fileName: file.name,
+        fileType: file.type,
+        fileData: base64Data
+      };
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const result = await res.json();
+
+        if (result.status === 'success') {
+          status.textContent = 'Uploaded successfully!';
+          status.style.color = 'var(--green)';
+          setTimeout(() => {
+            closeUploadModal();
+            loadDynamicData();
+          }, 1200);
+        } else {
+          status.textContent = 'Error: ' + result.message;
+          status.style.color = 'var(--red)';
+        }
+      } catch (err) {
+        status.textContent = 'Upload failed. Check connection.';
+        status.style.color = 'var(--red)';
+      } finally {
+        uploadBtn.disabled = false;
+      }
+    };
+    reader.readAsDataURL(file);
+  });
+</script>
 </body>
 </html>
