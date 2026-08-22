@@ -311,6 +311,8 @@
   .btn:hover { background: #F8FAFC; border-color: var(--primary); color: var(--primary); }
   .btn-primary { background: var(--primary); color: white; border-color: var(--primary); }
   .btn-primary:hover { background: var(--primary-dark); color: white; border-color: var(--primary-dark); }
+  .btn-danger { background: #EF4444; color: white; border-color: #DC2626; }
+  .btn-danger:hover { background: #DC2626; color: white; }
 
   /* ── ALERT BANNER ── */
   .alert {
@@ -331,8 +333,17 @@
   .tl-dot-future { background: #94A3B8; }
   .tl-connector { width: 2px; flex: 1; background: var(--border-color); margin: 3px 0; min-height: 18px; }
   .tl-body { flex: 1; padding-bottom: 18px; min-width: 0; }
-  .tl-date { font-size: 11.5px; color: var(--text-muted); margin-bottom: 2px; font-weight: 700; }
-  .tl-title { font-family: 'Outfit', sans-serif; font-size: 14.5px; font-weight: 800; color: var(--text-title); }
+  
+  /* Distinct High-Visibility Date Badge: "21 August 2026 9:30 PM" */
+  .tl-date-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: linear-gradient(135deg, #0284C7, #4F46E5);
+    color: #FFFFFF; font-size: 12.5px; font-weight: 800;
+    padding: 5px 12px; border-radius: 6px; margin-bottom: 4px;
+    box-shadow: 0 2px 6px rgba(79, 70, 229, 0.25); letter-spacing: 0.3px;
+  }
+
+  .tl-title { font-family: 'Outfit', sans-serif; font-size: 15px; font-weight: 800; color: var(--text-title); }
   .tl-desc { font-size: 13px; color: var(--text-body); margin-top: 3px; line-height: 1.45; font-weight: 500; word-break: break-word; }
   .tl-actions { margin-top: 8px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
@@ -686,7 +697,7 @@
             <span class="alert-icon">&#9888;</span>
             <span id="next-meeting-banner-text"><strong>Next RDC Meeting:</strong> Loading details...</span>
           </div>
-          <button class="btn btn-primary admin-only" onclick="openEditMeetingModal()">&#9998; Edit Next Meeting</button>
+          <button class="btn btn-primary admin-only" onclick="openEditNextMeetingModal()">&#9998; Edit Next Meeting</button>
         </div>
 
         <!-- STAT CARDS -->
@@ -775,7 +786,7 @@
               <div class="card-title"><span class="icon">&#128276;</span> Latest notices</div>
               <div style="display:flex; gap:6px;">
                 <button class="btn btn-primary admin-only" onclick="openAddNoticeModal()">+ Add notice</button>
-                <button class="btn" onclick="showPage('notices', document.querySelectorAll('.nav-item')[9])">All notices</button>
+                <button class="btn" onclick="showPage('notices', document.querySelectorAll('.nav-item')[10])">All notices</button>
               </div>
             </div>
             <div id="dashboard-notices-container">
@@ -795,7 +806,7 @@
             <div class="card-title"><span class="icon">&#128197;</span> Meeting timeline</div>
             <div style="display:flex; gap:10px; align-items:center;">
               <span id="meetings-count-pill" class="pill pill-pending">Loading meetings...</span>
-              <button class="btn btn-primary admin-only" onclick="openUploadModal()">+ Add Meeting</button>
+              <button class="btn btn-primary admin-only" onclick="openAddMeetingModal()">+ Add Meeting</button>
             </div>
           </div>
           <div class="timeline" id="meetings-timeline-container"></div>
@@ -968,12 +979,143 @@
 </div>
 
 <!-- ══════════════════════════════
-     ADD COMMITTEE MEMBER MODAL (ADMIN)
+     ADD / EDIT MEETING MODAL (ADMIN)
+══════════════════════════════ -->
+<div id="addMeetingModal" class="modal-overlay">
+  <div class="modal-box">
+    <h3 id="meetingModalTitle">Add / Update Meeting</h3>
+    <form id="addMeetingForm">
+      <input type="hidden" id="mRowIndex" value="" />
+      <input type="hidden" id="mExistingPdfUrl" value="" />
+      <div class="modal-field">
+        <label>Meeting Date &amp; Time (e.g. 21 August 2026 9:30 PM)</label>
+        <input type="text" id="mDate" placeholder="e.g. 21 August 2026 9:30 PM" required />
+      </div>
+      <div class="modal-field">
+        <label>Meeting Title</label>
+        <input type="text" id="mTitle" placeholder="e.g. RDC Meeting #3 — Society Discussion" required />
+      </div>
+      <div class="modal-field">
+        <label>Agenda / Decisions Summary</label>
+        <textarea id="mDesc" rows="3" placeholder="Brief summary of key decisions" required></textarea>
+      </div>
+      <div class="modal-field">
+        <label>Attendance</label>
+        <input type="text" id="mAttended" placeholder="e.g. 10 Members / 7/10 members" />
+      </div>
+      <div class="modal-field">
+        <label>Meeting Status</label>
+        <select id="mStatus">
+          <option value="Minutes Ready">Minutes Ready (Completed)</option>
+          <option value="Upcoming">Upcoming (Scheduled)</option>
+          <option value="Cancelled">Cancelled</option>
+        </select>
+      </div>
+      <div class="modal-field">
+        <label>Upload / Replace Minutes PDF (Optional)</label>
+        <input type="file" id="mFile" accept=".pdf" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" onclick="closeAddMeetingModal()">Cancel</button>
+        <button type="submit" id="meetingSubmitBtn" class="btn btn-primary">Save Meeting</button>
+      </div>
+    </form>
+    <div id="meetingStatusMsg" style="font-size:13px; margin-top:12px; text-align:center; font-weight:700;"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     ADD / EDIT DOCUMENT MODAL (ADMIN)
+══════════════════════════════ -->
+<div id="uploadDocModal" class="modal-overlay">
+  <div class="modal-box">
+    <h3 id="docModalTitle">Upload / Update Society Document</h3>
+    <form id="uploadDocForm">
+      <input type="hidden" id="docRowIndex" value="" />
+      <input type="hidden" id="docExistingFileId" value="" />
+      <input type="hidden" id="docExistingViewUrl" value="" />
+      <div class="modal-field">
+        <label>Document Title</label>
+        <input type="text" id="docTitleInp" placeholder="e.g. SGM Consent Register / Deemed Conveyance Order" required />
+      </div>
+      <div class="modal-field">
+        <label>Category</label>
+        <select id="docCategoryInp">
+          <option value="Legal & Conveyance">Legal & Conveyance</option>
+          <option value="General Body / SGM">General Body / SGM</option>
+          <option value="RDC Committee">RDC Committee</option>
+          <option value="Technical & Structural">Technical & Structural</option>
+          <option value="Financial">Financial</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <div class="modal-field">
+        <label>Date / Period</label>
+        <input type="text" id="docDateInp" placeholder="e.g. March 2026 / 16 May 2026" required />
+      </div>
+      <div class="modal-field">
+        <label>Remarks (Optional)</label>
+        <input type="text" id="docRemarksInp" placeholder="Optional notes" />
+      </div>
+      <div class="modal-field">
+        <label>Select File (PDF / Images / Docs)</label>
+        <input type="file" id="docFileInp" accept=".pdf,.doc,.docx,.jpg,.png,.jpeg" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" onclick="closeUploadDocModal()">Cancel</button>
+        <button type="submit" id="docUploadBtn" class="btn btn-primary">Save Document</button>
+      </div>
+    </form>
+    <div id="docUploadStatus" style="font-size:13px; margin-top:12px; text-align:center; font-weight:700;"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     ADD / EDIT NOTICE MODAL (ADMIN)
+══════════════════════════════ -->
+<div id="addNoticeModal" class="modal-overlay">
+  <div class="modal-box">
+    <h3 id="noticeModalTitle">Publish / Update Society Notice</h3>
+    <form id="addNoticeForm">
+      <input type="hidden" id="nRowIndex" value="" />
+      <div class="modal-field">
+        <label>Notice Date / Period</label>
+        <input type="text" id="nDate" placeholder="e.g. 30th May 2026 / Date TBC" required />
+      </div>
+      <div class="modal-field">
+        <label>Notice Title</label>
+        <input type="text" id="nTitle" placeholder="e.g. Notice — RDC Meeting #3 / Discussion with Societies" required />
+      </div>
+      <div class="modal-field">
+        <label>Notice Details / Agenda</label>
+        <textarea id="nDesc" rows="4" placeholder="Enter key points, agenda, or instructions for members..." required></textarea>
+      </div>
+      <div class="modal-field">
+        <label>Highlight Tag / Status</label>
+        <select id="nStatus">
+          <option value="Upcoming">Upcoming (Amber Highlight)</option>
+          <option value="Active">Active (Blue Highlight)</option>
+          <option value="Urgent">Urgent (Red Alert)</option>
+          <option value="Completed">Archived / Past</option>
+        </select>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" onclick="closeAddNoticeModal()">Cancel</button>
+        <button type="submit" id="noticeSubmitBtn" class="btn btn-primary">Save Notice</button>
+      </div>
+    </form>
+    <div id="noticeStatusMsg" style="font-size:13px; margin-top:12px; text-align:center; font-weight:700;"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     ADD / EDIT COMMITTEE MEMBER MODAL (ADMIN)
 ══════════════════════════════ -->
 <div id="addMemberModal" class="modal-overlay">
   <div class="modal-box">
-    <h3>Add / Register Committee Member</h3>
+    <h3 id="memberModalTitle">Add / Register Committee Member</h3>
     <form id="addMemberForm">
+      <input type="hidden" id="memRowIndex" value="" />
       <div class="modal-field">
         <label>Member Full Name</label>
         <input type="text" id="memName" placeholder="e.g. Vijay Ramani" required />
@@ -1011,12 +1153,13 @@
 </div>
 
 <!-- ══════════════════════════════
-     ADD LEGAL MILESTONE MODAL (ADMIN)
+     ADD / EDIT LEGAL MILESTONE MODAL (ADMIN)
 ══════════════════════════════ -->
 <div id="addMilestoneModal" class="modal-overlay">
   <div class="modal-box">
-    <h3>Record Legal / Statutory Milestone</h3>
+    <h3 id="milestoneModalTitle">Record Legal / Statutory Milestone</h3>
     <form id="addMilestoneForm">
+      <input type="hidden" id="lmRowIndex" value="" />
       <div class="modal-field">
         <label>Milestone Name / Legal Action</label>
         <input type="text" id="lmName" placeholder="e.g. SGM Resolution passed / Deemed Conveyance Order" required />
@@ -1048,130 +1191,6 @@
       </div>
     </form>
     <div id="lmStatusMsg" style="font-size:13px; margin-top:12px; text-align:center; font-weight:700;"></div>
-  </div>
-</div>
-
-<!-- ══════════════════════════════
-     ADD NOTICE MODAL (ADMIN)
-══════════════════════════════ -->
-<div id="addNoticeModal" class="modal-overlay">
-  <div class="modal-box">
-    <h3>Publish Society Notice / Circular</h3>
-    <form id="addNoticeForm">
-      <div class="modal-field">
-        <label>Notice Date / Period</label>
-        <input type="text" id="nDate" placeholder="e.g. 30th May 2026 / Date TBC" required />
-      </div>
-      <div class="modal-field">
-        <label>Notice Title</label>
-        <input type="text" id="nTitle" placeholder="e.g. Notice — RDC Meeting #3 / Discussion with Societies" required />
-      </div>
-      <div class="modal-field">
-        <label>Notice Details / Agenda</label>
-        <textarea id="nDesc" rows="4" placeholder="Enter key points, agenda, or instructions for members..." required></textarea>
-      </div>
-      <div class="modal-field">
-        <label>Highlight Tag / Status</label>
-        <select id="nStatus">
-          <option value="Upcoming">Upcoming (Amber Highlight)</option>
-          <option value="Active">Active (Blue Highlight)</option>
-          <option value="Urgent">Urgent (Red Alert)</option>
-          <option value="Completed">Archived / Past</option>
-        </select>
-      </div>
-      <div class="modal-actions">
-        <button type="button" class="btn" onclick="closeAddNoticeModal()">Cancel</button>
-        <button type="submit" id="noticeSubmitBtn" class="btn btn-primary">Publish Notice</button>
-      </div>
-    </form>
-    <div id="noticeStatusMsg" style="font-size:13px; margin-top:12px; text-align:center; font-weight:700;"></div>
-  </div>
-</div>
-
-<!-- ══════════════════════════════
-     UPLOAD GENERAL DOCUMENT MODAL (ADMIN)
-══════════════════════════════ -->
-<div id="uploadDocModal" class="modal-overlay">
-  <div class="modal-box">
-    <h3>Upload Society Document</h3>
-    <form id="uploadDocForm">
-      <div class="modal-field">
-        <label>Document Title</label>
-        <input type="text" id="docTitleInp" placeholder="e.g. SGM Consent Register / Deemed Conveyance Order" required />
-      </div>
-      <div class="modal-field">
-        <label>Category</label>
-        <select id="docCategoryInp">
-          <option value="Legal & Conveyance">Legal & Conveyance</option>
-          <option value="General Body / SGM">General Body / SGM</option>
-          <option value="RDC Committee">RDC Committee</option>
-          <option value="Technical & Structural">Technical & Structural</option>
-          <option value="Financial">Financial</option>
-          <option value="Other">Other</option>
-        </select>
-      </div>
-      <div class="modal-field">
-        <label>Date / Period</label>
-        <input type="text" id="docDateInp" placeholder="e.g. March 2026 / 16 May 2026" required />
-      </div>
-      <div class="modal-field">
-        <label>Remarks (Optional)</label>
-        <input type="text" id="docRemarksInp" placeholder="Optional notes" />
-      </div>
-      <div class="modal-field">
-        <label>Select File (PDF / Images / Docs)</label>
-        <input type="file" id="docFileInp" accept=".pdf,.doc,.docx,.jpg,.png,.jpeg" required />
-      </div>
-      <div class="modal-actions">
-        <button type="button" class="btn" onclick="closeUploadDocModal()">Cancel</button>
-        <button type="submit" id="docUploadBtn" class="btn btn-primary">Upload &amp; Save</button>
-      </div>
-    </form>
-    <div id="docUploadStatus" style="font-size:13px; margin-top:12px; text-align:center; font-weight:700;"></div>
-  </div>
-</div>
-
-<!-- ══════════════════════════════
-     UPLOAD MINUTES MODAL (ADMIN)
-══════════════════════════════ -->
-<div id="uploadModal" class="modal-overlay">
-  <div class="modal-box">
-    <h3>Add Meeting &amp; Minutes</h3>
-    <form id="uploadMinutesForm">
-      <div class="modal-field">
-        <label>Meeting Date</label>
-        <input type="text" id="mDate" placeholder="e.g. 30 May 2026" required />
-      </div>
-      <div class="modal-field">
-        <label>Meeting Title</label>
-        <input type="text" id="mTitle" placeholder="e.g. RDC Meeting #3 — Society Discussion" required />
-      </div>
-      <div class="modal-field">
-        <label>Agenda / Decisions Summary</label>
-        <textarea id="mDesc" rows="3" placeholder="Brief summary of key decisions" required></textarea>
-      </div>
-      <div class="modal-field">
-        <label>Attendance</label>
-        <input type="text" id="mAttended" placeholder="e.g. 7/10 members" />
-      </div>
-      <div class="modal-field">
-        <label>Meeting Status</label>
-        <select id="mStatus">
-          <option value="Minutes Ready">Minutes Ready (Completed)</option>
-          <option value="Upcoming">Upcoming (Scheduled)</option>
-          <option value="Cancelled">Cancelled</option>
-        </select>
-      </div>
-      <div class="modal-field">
-        <label>Select PDF Minutes (Optional for Upcoming/Cancelled)</label>
-        <input type="file" id="mFile" accept=".pdf" />
-      </div>
-      <div class="modal-actions">
-        <button type="button" class="btn" onclick="closeUploadModal()">Cancel</button>
-        <button type="submit" id="uploadBtn" class="btn btn-primary">Save Meeting</button>
-      </div>
-    </form>
-    <div id="uploadStatus" style="font-size:13px; margin-top:12px; text-align:center; font-weight:700;"></div>
   </div>
 </div>
 
@@ -1217,7 +1236,7 @@
 
 <script>
   // ── 1. GOOGLE APPS SCRIPT URL ──
-  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzg8eKUOxX9-M34I_tiWRlYgvLaB6_kvjK1J1zWgklN9ii7BhIVWlEwS6nrLSHFrOoUxw/exec";
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzEAZAwf8nDQY4hlxJxJDYtdrq8RRxBZUzq4s97DpT0U3IXfEKpL7v65ZET4d4ehaw-Aw/exec";
 
   // ── 2. MOBILE SIDEBAR DRAWER TOGGLE ──
   function toggleSidebar() {
@@ -1266,10 +1285,10 @@
 
   // ── 6. IDLE SESSION TIMEOUT (5 MINUTES) ──
   let idleTimer;
-  const IDLE_LIMIT = 5 * 60 * 1000; // 5 minutes in ms
+  const IDLE_LIMIT = 5 * 60 * 1000;
 
   function resetIdleTimer() {
-    if (!localStorage.getItem('gokul_user')) return; // Only monitor when logged in
+    if (!localStorage.getItem('gokul_user')) return;
     clearTimeout(idleTimer);
     idleTimer = setTimeout(() => {
       alert("Session expired due to 5 minutes of inactivity.");
@@ -1277,7 +1296,6 @@
     }, IDLE_LIMIT);
   }
 
-  // Attach activity listeners
   ['mousemove', 'keydown', 'mousedown', 'touchstart', 'scroll'].forEach(evt => {
     window.addEventListener(evt, resetIdleTimer, true);
   });
@@ -1352,7 +1370,7 @@
     const opts = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' };
     document.getElementById('live-date').textContent = now.toLocaleDateString('en-IN', opts);
 
-    resetIdleTimer(); // Initialize idle timer upon entry
+    resetIdleTimer();
     loadDynamicData();
   }
 
@@ -1497,7 +1515,7 @@
           }
         }
 
-        // 4. Documents
+        // 4. Documents (With Edit & Delete for Admins)
         if (data.documents && data.documents.length > 0) {
           if (docsPill) docsPill.textContent = `${data.documents.length} docs registered`;
           const reversedDocs = data.documents.slice().reverse();
@@ -1529,6 +1547,13 @@
               const safeTitle = d.title.replace(/'/g, "\\'");
               const cleanDate = formatDate(d.date);
 
+              const adminDocControls = `
+                <span class="admin-only" style="display:none; gap:6px; margin-left:6px;">
+                  <button class="btn" style="padding: 3px 8px; font-size: 11px; background: #EEF2FF; color: var(--primary);" onclick='openEditDocModal(${JSON.stringify(d)})'>✏️ Edit</button>
+                  <button class="btn btn-danger" style="padding: 3px 8px; font-size: 11px;" onclick="deleteDocumentRecord(${d.rowIndex})">🗑️ Delete</button>
+                </span>
+              `;
+
               return `
                 <div class="doc-row">
                   <span class="doc-icon">&#128196;</span>
@@ -1541,10 +1566,12 @@
                     <a href="${d.viewUrl}" target="_blank" style="text-decoration:none;">
                       <button class="btn">&#128190; Download</button>
                     </a>
+                    ${adminDocControls}
                   </div>
                 </div>
               `;
             }).join('');
+            if (localStorage.getItem('gokul_role') === 'Admin') document.body.classList.add('is-admin');
           }
         } else {
           if (docsPill) docsPill.textContent = `0 docs`;
@@ -1552,7 +1579,7 @@
           if (fullDocs) fullDocs.innerHTML = `<p style="font-size:13px; color:var(--text-muted); padding:10px 0;">No documents recorded yet.</p>`;
         }
 
-        // 5. Notices
+        // 5. Notices (With Edit & Delete for Admins)
         if (data.notices && data.notices.length > 0) {
           if (noticesPill) noticesPill.textContent = `${data.notices.length} notices active`;
           const reversedNotices = data.notices.slice().reverse();
@@ -1577,7 +1604,7 @@
                     <div style="flex: 1; min-width: 0;">
                       <div class="row-main" style="font-weight: 700; color: var(--text-title); font-size: 13.5px;">${n.title}</div>
                       <div style="font-size: 11.5px; color: var(--primary); font-weight: 800; margin: 1px 0;">
-                        ⏱️ ${cleanDate}
+                        📅 ${cleanDate}
                       </div>
                       <div class="row-meta" style="color: var(--text-muted); font-size: 12px; line-height: 1.35;">${n.desc}</div>
                     </div>
@@ -1596,6 +1623,13 @@
               const st = (n.status || "Upcoming").toLowerCase();
               const isHighlight = st === "upcoming" || st === "urgent";
 
+              const adminNoticeControls = `
+                <span class="admin-only" style="display:none; gap:6px; margin-top:6px;">
+                  <button class="btn" style="padding: 3px 8px; font-size: 11px; background: #EEF2FF; color: var(--primary);" onclick='openEditNoticeModal(${JSON.stringify(n)})'>✏️ Edit</button>
+                  <button class="btn btn-danger" style="padding: 3px 8px; font-size: 11px;" onclick="deleteNoticeRecord(${n.rowIndex})">🗑️ Delete</button>
+                </span>
+              `;
+
               if (isHighlight) {
                 return `
                   <div class="notice-highlight-card">
@@ -1607,9 +1641,10 @@
                       ${getPill(n.status)}
                     </div>
                     <div style="font-size: 11.5px; color: #B45309; font-weight: 800; margin: 3px 0 5px 0;">
-                      ⏱️ ${cleanDate}
+                      📅 ${cleanDate}
                     </div>
                     <div class="notice-desc" style="color:#92400E; font-weight:600;">${n.desc}</div>
+                    ${adminNoticeControls}
                   </div>
                 `;
               }
@@ -1625,13 +1660,15 @@
                       ${getPill(n.status)}
                     </div>
                     <div style="font-size: 11.5px; color: var(--primary); font-weight: 800; margin: 2px 0;">
-                      ⏱️ ${cleanDate}
+                      📅 ${cleanDate}
                     </div>
                     <div class="notice-desc">${n.desc}</div>
+                    ${adminNoticeControls}
                   </div>
                 </div>
               `;
             }).join('');
+            if (localStorage.getItem('gokul_role') === 'Admin') document.body.classList.add('is-admin');
           }
         } else {
           if (noticesPill) noticesPill.textContent = `0 notices`;
@@ -1639,7 +1676,7 @@
           if (fullNotices) fullNotices.innerHTML = `<p style="font-size:13px; color:var(--text-muted); padding:10px 0;">No notices published yet.</p>`;
         }
 
-        // 6. Legal Milestones
+        // 6. Legal Milestones (With Edit & Delete for Admins)
         if (data.legalMilestones && data.legalMilestones.length > 0) {
           if (legalPill) legalPill.textContent = `${data.legalMilestones.length} milestones tracked`;
 
@@ -1657,24 +1694,33 @@
               const metaDate = lm.date ? ` &bull; ${lm.date}` : '';
               const metaRemarks = lm.remarks ? `<div style="font-size:12px; color:var(--text-muted); margin-top:2px;">${lm.remarks}</div>` : '';
 
+              const adminLegalControls = `
+                <span class="admin-only" style="display:none; gap:6px; margin-top:4px;">
+                  <button class="btn" style="padding: 3px 8px; font-size: 11px; background: #EEF2FF; color: var(--primary);" onclick='openEditMilestoneModal(${JSON.stringify(lm)})'>✏️ Edit</button>
+                  <button class="btn btn-danger" style="padding: 3px 8px; font-size: 11px;" onclick="deleteMilestoneRecord(${lm.rowIndex})">🗑️ Delete</button>
+                </span>
+              `;
+
               return `
-                <div class="table-row">
-                  <div>
+                <div class="table-row" style="align-items: flex-start;">
+                  <div style="flex:1;">
                     <div class="row-main">${lm.name}</div>
                     <div class="row-meta">${metaAuthority}${metaDate}</div>
                     ${metaRemarks}
+                    ${adminLegalControls}
                   </div>
-                  ${getLegalPill(lm.status)}
+                  <div>${getLegalPill(lm.status)}</div>
                 </div>
               `;
             }).join('');
+            if (localStorage.getItem('gokul_role') === 'Admin') document.body.classList.add('is-admin');
           }
         } else {
           if (legalPill) legalPill.textContent = `0 milestones`;
           if (fullLegal) fullLegal.innerHTML = `<p style="font-size:13px; color:var(--text-muted); padding:10px 0;">No legal milestones recorded yet.</p>`;
         }
 
-        // 7. RDC Committee Members
+        // 7. RDC Committee Members (With Edit & Delete for Admins)
         if (data.committee && data.committee.length > 0) {
           const activeMembers = data.committee.filter(m => !m.status.toLowerCase().includes('resigned') && !m.status.toLowerCase().includes('left'));
           const resignedMembers = data.committee.filter(m => m.status.toLowerCase().includes('resigned') || m.status.toLowerCase().includes('left'));
@@ -1686,12 +1732,19 @@
           if (activeCommitteeGrid) {
             activeCommitteeGrid.innerHTML = activeMembers.map((m, idx) => {
               const themeClass = colorThemes[idx % colorThemes.length];
+              const adminMemberControls = `
+                <span class="admin-only" style="display:none; gap:4px; margin-top:8px;">
+                  <button class="btn" style="padding: 2px 6px; font-size: 10px; background: #EEF2FF; color: var(--primary);" onclick='openEditMemberModal(${JSON.stringify(m)})'>✏️</button>
+                  <button class="btn btn-danger" style="padding: 2px 6px; font-size: 10px;" onclick="deleteMemberRecord(${m.rowIndex})">🗑️</button>
+                </span>
+              `;
               return `
                 <div class="member-card ${themeClass}">
                   <div class="avatar">${m.initials || 'RDC'}</div>
                   <div class="member-name">${m.name}</div>
                   <div class="member-flat">${m.flat}</div>
                   <div style="margin-top:6px;"><span class="pill">${m.role || 'Committee Member'}</span></div>
+                  ${adminMemberControls}
                 </div>
               `;
             }).join('');
@@ -1699,21 +1752,31 @@
 
           if (resignedMembers.length > 0 && resignedCommitteeGrid && resignedCommitteeCard) {
             resignedCommitteeCard.style.display = 'block';
-            resignedCommitteeGrid.innerHTML = resignedMembers.map((m) => `
-              <div class="member-card resigned">
-                <div class="avatar">${m.initials || 'VR'}</div>
-                <div class="member-name">${m.name}</div>
-                <div class="member-flat">${m.flat}</div>
-                <div style="margin-top:6px;"><span class="pill pill-danger">Stepped Down</span></div>
-                ${m.remarks ? `<div style="font-size:11px; color:#991B1B; margin-top:4px; font-weight:600;">${m.remarks}</div>` : ''}
-              </div>
-            `).join('');
+            resignedCommitteeGrid.innerHTML = resignedMembers.map((m) => {
+              const adminMemberControls = `
+                <span class="admin-only" style="display:none; gap:4px; margin-top:8px;">
+                  <button class="btn" style="padding: 2px 6px; font-size: 10px; background: #EEF2FF; color: var(--primary);" onclick='openEditMemberModal(${JSON.stringify(m)})'>✏️</button>
+                  <button class="btn btn-danger" style="padding: 2px 6px; font-size: 10px;" onclick="deleteMemberRecord(${m.rowIndex})">🗑️</button>
+                </span>
+              `;
+              return `
+                <div class="member-card resigned">
+                  <div class="avatar">${m.initials || 'VR'}</div>
+                  <div class="member-name">${m.name}</div>
+                  <div class="member-flat">${m.flat}</div>
+                  <div style="margin-top:6px;"><span class="pill pill-danger">Stepped Down</span></div>
+                  ${m.remarks ? `<div style="font-size:11px; color:#991B1B; margin-top:4px; font-weight:600;">${m.remarks}</div>` : ''}
+                  ${adminMemberControls}
+                </div>
+              `;
+            }).join('');
           } else if (resignedCommitteeCard) {
             resignedCommitteeCard.style.display = 'none';
           }
+          if (localStorage.getItem('gokul_role') === 'Admin') document.body.classList.add('is-admin');
         }
 
-        // 8. Meetings Timeline
+        // 8. Meetings Timeline (With Edit & Delete Controls for Admins)
         if (data.meetings && data.meetings.length > 0) {
           if (pill) pill.textContent = `${data.meetings.length} meetings held`;
           const list = data.meetings.slice().reverse();
@@ -1765,6 +1828,13 @@
                 actionButtons = `<span class="pill pill-pending">No PDF attached</span>`;
               }
 
+              const adminControls = `
+                <span class="admin-only" style="display:none; gap:6px;">
+                  <button class="btn" style="padding: 3px 8px; font-size: 11px; background: #EEF2FF; color: var(--primary);" onclick='openEditMeetingModal(${JSON.stringify(m)})'>✏️ Edit</button>
+                  <button class="btn btn-danger" style="padding: 3px 8px; font-size: 11px;" onclick="deleteMeetingRecord(${m.rowIndex})">🗑️ Delete</button>
+                </span>
+              `;
+
               const attendance = m.attended 
                 ? `<span class="row-meta" style="font-size:11.5px">Attended: ${m.attended}</span>` 
                 : '';
@@ -1774,6 +1844,8 @@
               if (st === 'cancelled') dotClass = 'tl-dot-future';
               else if (st === 'upcoming') dotClass = 'tl-dot-active';
 
+              const dateBadge = `<div class="tl-date-badge">📅 ${m.date}</div>`;
+
               return `
                 <div class="tl-item">
                   <div class="tl-spine">
@@ -1781,18 +1853,20 @@
                     <div class="tl-connector"></div>
                   </div>
                   <div class="tl-body">
-                    <div class="tl-date">${m.date}</div>
+                    ${dateBadge}
                     <div class="tl-title">${m.title}</div>
                     <div class="tl-desc">${m.desc}</div>
                     <div class="tl-actions">
                       ${getMeetingPill(m.status, hasPdf)}
                       ${actionButtons}
                       ${attendance}
+                      ${adminControls}
                     </div>
                   </div>
                 </div>
               `;
             }).join('');
+            if (localStorage.getItem('gokul_role') === 'Admin') document.body.classList.add('is-admin');
           }
         }
       }
@@ -1803,15 +1877,449 @@
     }
   }
 
-  // ── 10. ADD COMMITTEE MEMBER (ADMIN) ──
+  // ── 10. ADD / EDIT MEETING MODAL & ACTIONS (ADMIN) ──
+  function openAddMeetingModal() {
+    document.getElementById('meetingModalTitle').textContent = "Add Meeting & Minutes";
+    document.getElementById('mRowIndex').value = "";
+    document.getElementById('mExistingPdfUrl').value = "";
+    document.getElementById('mDate').value = "";
+    document.getElementById('mTitle').value = "";
+    document.getElementById('mDesc').value = "";
+    document.getElementById('mAttended').value = "";
+    document.getElementById('mStatus').value = "Minutes Ready";
+    document.getElementById('mFile').value = "";
+    document.getElementById('meetingStatusMsg').textContent = "";
+    document.getElementById('addMeetingModal').style.display = 'flex';
+  }
+
+  function openEditMeetingModal(meetingObj) {
+    document.getElementById('meetingModalTitle').textContent = "Update Meeting & Minutes";
+    document.getElementById('mRowIndex').value = meetingObj.rowIndex;
+    document.getElementById('mExistingPdfUrl').value = meetingObj.pdfUrl || "";
+    document.getElementById('mDate').value = meetingObj.date;
+    document.getElementById('mTitle').value = meetingObj.title;
+    document.getElementById('mDesc').value = meetingObj.desc;
+    document.getElementById('mAttended').value = meetingObj.attended;
+    document.getElementById('mStatus').value = meetingObj.status || "Minutes Ready";
+    document.getElementById('mFile').value = "";
+    document.getElementById('meetingStatusMsg').textContent = "";
+    document.getElementById('addMeetingModal').style.display = 'flex';
+  }
+
+  function closeAddMeetingModal() {
+    document.getElementById('addMeetingModal').style.display = 'none';
+    document.getElementById('addMeetingForm').reset();
+  }
+
+  async function deleteMeetingRecord(rowIndex) {
+    if (!confirm("Are you sure you want to delete this meeting record?")) return;
+    showLoader("Deleting meeting record...");
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'deleteMeeting', rowIndex: rowIndex })
+      });
+      const result = await res.json();
+      if (result.status === 'success') loadDynamicData();
+      else { alert("Error: " + result.message); hideLoader(); }
+    } catch (err) { alert("Failed to delete meeting."); hideLoader(); }
+  }
+
+  document.getElementById('addMeetingForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const fileInput = document.getElementById('mFile');
+    const file = fileInput.files[0];
+    const submitBtn = document.getElementById('meetingSubmitBtn');
+    const status = document.getElementById('meetingStatusMsg');
+
+    submitBtn.disabled = true;
+    status.textContent = 'Saving meeting record...';
+    status.style.color = 'var(--info)';
+
+    const sendPayload = async (base64Data = "", fileName = "", fileType = "") => {
+      const payload = {
+        action: 'uploadMinutes',
+        rowIndex: document.getElementById('mRowIndex').value,
+        existingPdfUrl: document.getElementById('mExistingPdfUrl').value,
+        meetingDate: document.getElementById('mDate').value.trim(),
+        title: document.getElementById('mTitle').value.trim(),
+        description: document.getElementById('mDesc').value.trim(),
+        attended: document.getElementById('mAttended').value.trim(),
+        status: document.getElementById('mStatus').value,
+        fileName: fileName,
+        fileType: fileType,
+        fileData: base64Data
+      };
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const result = await res.json();
+        if (result.status === 'success') {
+          status.textContent = 'Meeting saved successfully!';
+          status.style.color = 'var(--success)';
+          setTimeout(() => { closeAddMeetingModal(); loadDynamicData(); }, 1000);
+        } else {
+          status.textContent = 'Error: ' + result.message;
+          status.style.color = 'var(--danger)';
+        }
+      } catch (err) {
+        status.textContent = 'Save failed. Check connection.';
+        status.style.color = 'var(--danger)';
+      } finally {
+        submitBtn.disabled = false;
+      }
+    };
+
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = function() {
+        sendPayload(reader.result.split(',')[1], file.name, file.type);
+      };
+      reader.readAsDataURL(file);
+    } else {
+      sendPayload();
+    }
+  });
+
+  // ── 11. ADD / EDIT DOCUMENT MODAL & ACTIONS (ADMIN) ──
+  function openUploadDocModal() {
+    document.getElementById('docModalTitle').textContent = "Upload Society Document";
+    document.getElementById('docRowIndex').value = "";
+    document.getElementById('docExistingFileId').value = "";
+    document.getElementById('docExistingViewUrl').value = "";
+    document.getElementById('docTitleInp').value = "";
+    document.getElementById('docCategoryInp').value = "Legal & Conveyance";
+    document.getElementById('docDateInp').value = "";
+    document.getElementById('docRemarksInp').value = "";
+    document.getElementById('docFileInp').value = "";
+    document.getElementById('docUploadStatus').textContent = "";
+    document.getElementById('uploadDocModal').style.display = 'flex';
+  }
+
+  function openEditDocModal(docObj) {
+    document.getElementById('docModalTitle').textContent = "Update Society Document";
+    document.getElementById('docRowIndex').value = docObj.rowIndex;
+    document.getElementById('docExistingFileId').value = docObj.fileId || "";
+    document.getElementById('docExistingViewUrl').value = docObj.viewUrl || "";
+    document.getElementById('docTitleInp').value = docObj.title;
+    document.getElementById('docCategoryInp').value = docObj.category || "Legal & Conveyance";
+    document.getElementById('docDateInp').value = docObj.date;
+    document.getElementById('docRemarksInp').value = docObj.remarks || "";
+    document.getElementById('docFileInp').value = "";
+    document.getElementById('docUploadStatus').textContent = "";
+    document.getElementById('uploadDocModal').style.display = 'flex';
+  }
+
+  function closeUploadDocModal() {
+    document.getElementById('uploadDocModal').style.display = 'none';
+    document.getElementById('uploadDocForm').reset();
+  }
+
+  async function deleteDocumentRecord(rowIndex) {
+    if (!confirm("Are you sure you want to delete this document record?")) return;
+    showLoader("Deleting document record...");
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'deleteDocument', rowIndex: rowIndex })
+      });
+      const result = await res.json();
+      if (result.status === 'success') loadDynamicData();
+      else { alert("Error: " + result.message); hideLoader(); }
+    } catch (err) { alert("Failed to delete document."); hideLoader(); }
+  }
+
+  document.getElementById('uploadDocForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const fileInput = document.getElementById('docFileInp');
+    const file = fileInput.files[0];
+    const rowIdx = document.getElementById('docRowIndex').value;
+    const uploadBtn = document.getElementById('docUploadBtn');
+    const status = document.getElementById('docUploadStatus');
+
+    if (!file && !rowIdx) {
+      alert("Please select a file to upload.");
+      return;
+    }
+
+    uploadBtn.disabled = true;
+    status.textContent = 'Saving document record...';
+    status.style.color = 'var(--info)';
+
+    const sendDocPayload = async (base64Data = "", fileName = "", fileType = "", ext = "") => {
+      const payload = {
+        action: 'uploadDocument',
+        rowIndex: rowIdx,
+        existingFileId: document.getElementById('docExistingFileId').value,
+        existingViewUrl: document.getElementById('docExistingViewUrl').value,
+        title: document.getElementById('docTitleInp').value.trim(),
+        category: document.getElementById('docCategoryInp').value,
+        datePeriod: document.getElementById('docDateInp').value.trim(),
+        remarks: document.getElementById('docRemarksInp').value.trim(),
+        uploadedBy: localStorage.getItem('gokul_user') || 'Admin',
+        fileName: fileName,
+        fileType: fileType,
+        fileExtension: ext,
+        fileData: base64Data
+      };
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const result = await res.json();
+        if (result.status === 'success') {
+          status.textContent = 'Document saved successfully!';
+          status.style.color = 'var(--success)';
+          setTimeout(() => { closeUploadDocModal(); loadDynamicData(); }, 1000);
+        } else {
+          status.textContent = 'Error: ' + result.message;
+          status.style.color = 'var(--danger)';
+        }
+      } catch (err) {
+        status.textContent = 'Save failed. Check connection.';
+        status.style.color = 'var(--danger)';
+      } finally {
+        uploadBtn.disabled = false;
+      }
+    };
+
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = function() {
+        const ext = file.name.split('.').pop().toUpperCase();
+        sendDocPayload(reader.result.split(',')[1], file.name, file.type, ext);
+      };
+      reader.readAsDataURL(file);
+    } else {
+      sendDocPayload();
+    }
+  });
+
+  // ── 12. ADD / EDIT NOTICE MODAL & ACTIONS (ADMIN) ──
+  function openAddNoticeModal() {
+    document.getElementById('noticeModalTitle').textContent = "Publish Society Notice / Circular";
+    document.getElementById('nRowIndex').value = "";
+    document.getElementById('nDate').value = "";
+    document.getElementById('nTitle').value = "";
+    document.getElementById('nDesc').value = "";
+    document.getElementById('nStatus').value = "Upcoming";
+    document.getElementById('noticeStatusMsg').textContent = "";
+    document.getElementById('addNoticeModal').style.display = 'flex';
+  }
+
+  function openEditNoticeModal(noticeObj) {
+    document.getElementById('noticeModalTitle').textContent = "Update Society Notice";
+    document.getElementById('nRowIndex').value = noticeObj.rowIndex;
+    document.getElementById('nDate').value = noticeObj.date;
+    document.getElementById('nTitle').value = noticeObj.title;
+    document.getElementById('nDesc').value = noticeObj.desc;
+    document.getElementById('nStatus').value = noticeObj.status || "Upcoming";
+    document.getElementById('noticeStatusMsg').textContent = "";
+    document.getElementById('addNoticeModal').style.display = 'flex';
+  }
+
+  function closeAddNoticeModal() {
+    document.getElementById('addNoticeModal').style.display = 'none';
+    document.getElementById('addNoticeForm').reset();
+  }
+
+  async function deleteNoticeRecord(rowIndex) {
+    if (!confirm("Are you sure you want to delete this notice?")) return;
+    showLoader("Deleting notice...");
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'deleteNotice', rowIndex: rowIndex })
+      });
+      const result = await res.json();
+      if (result.status === 'success') loadDynamicData();
+      else { alert("Error: " + result.message); hideLoader(); }
+    } catch (err) { alert("Failed to delete notice."); hideLoader(); }
+  }
+
+  document.getElementById('addNoticeForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const btn = document.getElementById('noticeSubmitBtn');
+    const msg = document.getElementById('noticeStatusMsg');
+
+    btn.disabled = true;
+    msg.textContent = 'Saving notice...';
+    msg.style.color = 'var(--info)';
+
+    const payload = {
+      action: 'addNotice',
+      rowIndex: document.getElementById('nRowIndex').value,
+      noticeDate: document.getElementById('nDate').value.trim(),
+      title: document.getElementById('nTitle').value.trim(),
+      description: document.getElementById('nDesc').value.trim(),
+      status: document.getElementById('nStatus').value
+    };
+
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      const result = await res.json();
+      if (result.status === 'success') {
+        msg.textContent = 'Notice saved successfully!';
+        msg.style.color = 'var(--success)';
+        setTimeout(() => { closeAddNoticeModal(); loadDynamicData(); }, 1000);
+      } else {
+        msg.textContent = 'Error: ' + result.message;
+        msg.style.color = 'var(--danger)';
+      }
+    } catch (err) {
+      msg.textContent = 'Save failed. Check connection.';
+      msg.style.color = 'var(--danger)';
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  // ── 13. ADD / EDIT LEGAL MILESTONE MODAL & ACTIONS (ADMIN) ──
+  function openAddMilestoneModal() {
+    document.getElementById('milestoneModalTitle').textContent = "Record Legal / Statutory Milestone";
+    document.getElementById('lmRowIndex').value = "";
+    document.getElementById('lmName').value = "";
+    document.getElementById('lmAuthority').value = "";
+    document.getElementById('lmDate').value = "";
+    document.getElementById('lmStatus').value = "Done";
+    document.getElementById('lmRemarks').value = "";
+    document.getElementById('lmStatusMsg').textContent = "";
+    document.getElementById('addMilestoneModal').style.display = 'flex';
+  }
+
+  function openEditMilestoneModal(lmObj) {
+    document.getElementById('milestoneModalTitle').textContent = "Update Legal Milestone";
+    document.getElementById('lmRowIndex').value = lmObj.rowIndex;
+    document.getElementById('lmName').value = lmObj.name;
+    document.getElementById('lmAuthority').value = lmObj.authority || "";
+    document.getElementById('lmDate').value = lmObj.date;
+    document.getElementById('lmStatus').value = lmObj.status || "Done";
+    document.getElementById('lmRemarks').value = lmObj.remarks || "";
+    document.getElementById('lmStatusMsg').textContent = "";
+    document.getElementById('addMilestoneModal').style.display = 'flex';
+  }
+
+  function closeAddMilestoneModal() {
+    document.getElementById('addMilestoneModal').style.display = 'none';
+    document.getElementById('addMilestoneForm').reset();
+  }
+
+  async function deleteMilestoneRecord(rowIndex) {
+    if (!confirm("Are you sure you want to delete this legal milestone?")) return;
+    showLoader("Deleting milestone...");
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'deleteMilestone', rowIndex: rowIndex })
+      });
+      const result = await res.json();
+      if (result.status === 'success') loadDynamicData();
+      else { alert("Error: " + result.message); hideLoader(); }
+    } catch (err) { alert("Failed to delete milestone."); hideLoader(); }
+  }
+
+  document.getElementById('addMilestoneForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const btn = document.getElementById('lmSubmitBtn');
+    const msg = document.getElementById('lmStatusMsg');
+
+    btn.disabled = true;
+    msg.textContent = 'Saving milestone...';
+    msg.style.color = 'var(--info)';
+
+    const payload = {
+      action: 'addMilestone',
+      rowIndex: document.getElementById('lmRowIndex').value,
+      name: document.getElementById('lmName').value.trim(),
+      authority: document.getElementById('lmAuthority').value.trim(),
+      targetDate: document.getElementById('lmDate').value.trim(),
+      status: document.getElementById('lmStatus').value,
+      remarks: document.getElementById('lmRemarks').value.trim()
+    };
+
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      const result = await res.json();
+      if (result.status === 'success') {
+        msg.textContent = 'Milestone saved successfully!';
+        msg.style.color = 'var(--success)';
+        setTimeout(() => { closeAddMilestoneModal(); loadDynamicData(); }, 1000);
+      } else {
+        msg.textContent = 'Error: ' + result.message;
+        msg.style.color = 'var(--danger)';
+      }
+    } catch (err) {
+      msg.textContent = 'Save failed. Check connection.';
+      msg.style.color = 'var(--danger)';
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  // ── 14. ADD / EDIT COMMITTEE MEMBER MODAL & ACTIONS (ADMIN) ──
   function openAddMemberModal() {
+    document.getElementById('memberModalTitle').textContent = "Add / Register Committee Member";
+    document.getElementById('memRowIndex').value = "";
+    document.getElementById('memName').value = "";
+    document.getElementById('memInitials').value = "";
+    document.getElementById('memFlat').value = "";
+    document.getElementById('memRole').value = "Committee Member";
+    document.getElementById('memStatus').value = "Active";
+    document.getElementById('memRemarks').value = "";
+    document.getElementById('memStatusMsg').textContent = "";
     document.getElementById('addMemberModal').style.display = 'flex';
-    document.getElementById('memStatusMsg').textContent = '';
+  }
+
+  function openEditMemberModal(memObj) {
+    document.getElementById('memberModalTitle').textContent = "Update Committee Member";
+    document.getElementById('memRowIndex').value = memObj.rowIndex;
+    document.getElementById('memName').value = memObj.name;
+    document.getElementById('memInitials').value = memObj.initials;
+    document.getElementById('memFlat').value = memObj.flat;
+    document.getElementById('memRole').value = memObj.role || "Committee Member";
+    document.getElementById('memStatus').value = memObj.status || "Active";
+    document.getElementById('memRemarks').value = memObj.remarks || "";
+    document.getElementById('memStatusMsg').textContent = "";
+    document.getElementById('addMemberModal').style.display = 'flex';
   }
 
   function closeAddMemberModal() {
     document.getElementById('addMemberModal').style.display = 'none';
     document.getElementById('addMemberForm').reset();
+  }
+
+  async function deleteMemberRecord(rowIndex) {
+    if (!confirm("Are you sure you want to delete this committee member record?")) return;
+    showLoader("Deleting committee member...");
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'deleteCommitteeMember', rowIndex: rowIndex })
+      });
+      const result = await res.json();
+      if (result.status === 'success') loadDynamicData();
+      else { alert("Error: " + result.message); hideLoader(); }
+    } catch (err) { alert("Failed to delete member."); hideLoader(); }
   }
 
   document.getElementById('addMemberForm').addEventListener('submit', async function(e) {
@@ -1820,11 +2328,12 @@
     const msg = document.getElementById('memStatusMsg');
 
     btn.disabled = true;
-    msg.textContent = 'Saving committee member to Google Sheets...';
+    msg.textContent = 'Saving committee member...';
     msg.style.color = 'var(--info)';
 
     const payload = {
       action: 'addCommitteeMember',
+      rowIndex: document.getElementById('memRowIndex').value,
       name: document.getElementById('memName').value.trim(),
       initials: document.getElementById('memInitials').value.trim().toUpperCase(),
       flat: document.getElementById('memFlat').value.trim(),
@@ -1840,211 +2349,24 @@
         body: JSON.stringify(payload)
       });
       const result = await res.json();
-
       if (result.status === 'success') {
-        msg.textContent = 'Member recorded successfully!';
+        msg.textContent = 'Member saved successfully!';
         msg.style.color = 'var(--success)';
-        setTimeout(() => {
-          closeAddMemberModal();
-          loadDynamicData();
-        }, 1000);
+        setTimeout(() => { closeAddMemberModal(); loadDynamicData(); }, 1000);
       } else {
         msg.textContent = 'Error: ' + result.message;
         msg.style.color = 'var(--danger)';
       }
     } catch (err) {
-      msg.textContent = 'Failed to save. Check connection.';
+      msg.textContent = 'Save failed. Check connection.';
       msg.style.color = 'var(--danger)';
     } finally {
       btn.disabled = false;
     }
   });
 
-  // ── 11. ADD LEGAL MILESTONE (ADMIN) ──
-  function openAddMilestoneModal() {
-    document.getElementById('addMilestoneModal').style.display = 'flex';
-    document.getElementById('lmStatusMsg').textContent = '';
-  }
-
-  function closeAddMilestoneModal() {
-    document.getElementById('addMilestoneModal').style.display = 'none';
-    document.getElementById('addMilestoneForm').reset();
-  }
-
-  document.getElementById('addMilestoneForm').addEventListener('submit', async function(e) {
-    e.preventDefault();
-    const btn = document.getElementById('lmSubmitBtn');
-    const msg = document.getElementById('lmStatusMsg');
-
-    btn.disabled = true;
-    msg.textContent = 'Saving milestone to Google Sheets...';
-    msg.style.color = 'var(--info)';
-
-    const payload = {
-      action: 'addMilestone',
-      name: document.getElementById('lmName').value.trim(),
-      authority: document.getElementById('lmAuthority').value.trim(),
-      targetDate: document.getElementById('lmDate').value.trim(),
-      status: document.getElementById('lmStatus').value,
-      remarks: document.getElementById('lmRemarks').value.trim()
-    };
-
-    try {
-      const res = await fetch(SCRIPT_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
-      });
-      const result = await res.json();
-
-      if (result.status === 'success') {
-        msg.textContent = 'Milestone recorded successfully!';
-        msg.style.color = 'var(--success)';
-        setTimeout(() => {
-          closeAddMilestoneModal();
-          loadDynamicData();
-        }, 1000);
-      } else {
-        msg.textContent = 'Error: ' + result.message;
-        msg.style.color = 'var(--danger)';
-      }
-    } catch (err) {
-      msg.textContent = 'Failed to save. Check connection.';
-      msg.style.color = 'var(--danger)';
-    } finally {
-      btn.disabled = false;
-    }
-  });
-
-  // ── 12. ADD NOTICE (ADMIN) ──
-  function openAddNoticeModal() {
-    document.getElementById('addNoticeModal').style.display = 'flex';
-    document.getElementById('noticeStatusMsg').textContent = '';
-  }
-
-  function closeAddNoticeModal() {
-    document.getElementById('addNoticeModal').style.display = 'none';
-    document.getElementById('addNoticeForm').reset();
-  }
-
-  document.getElementById('addNoticeForm').addEventListener('submit', async function(e) {
-    e.preventDefault();
-    const btn = document.getElementById('noticeSubmitBtn');
-    const msg = document.getElementById('noticeStatusMsg');
-
-    btn.disabled = true;
-    msg.textContent = 'Publishing notice to society records...';
-    msg.style.color = 'var(--info)';
-
-    const payload = {
-      action: 'addNotice',
-      noticeDate: document.getElementById('nDate').value.trim(),
-      title: document.getElementById('nTitle').value.trim(),
-      description: document.getElementById('nDesc').value.trim(),
-      status: document.getElementById('nStatus').value
-    };
-
-    try {
-      const res = await fetch(SCRIPT_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
-      });
-      const result = await res.json();
-
-      if (result.status === 'success') {
-        msg.textContent = 'Notice published successfully!';
-        msg.style.color = 'var(--success)';
-        setTimeout(() => {
-          closeAddNoticeModal();
-          loadDynamicData();
-        }, 1000);
-      } else {
-        msg.textContent = 'Error: ' + result.message;
-        msg.style.color = 'var(--danger)';
-      }
-    } catch (err) {
-      msg.textContent = 'Failed to publish. Check connection.';
-      msg.style.color = 'var(--danger)';
-    } finally {
-      btn.disabled = false;
-    }
-  });
-
-  // ── 13. UPLOAD GENERAL DOCUMENT (ADMIN) ──
-  function openUploadDocModal() {
-    document.getElementById('uploadDocModal').style.display = 'flex';
-    document.getElementById('docUploadStatus').textContent = '';
-  }
-
-  function closeUploadDocModal() {
-    document.getElementById('uploadDocModal').style.display = 'none';
-    document.getElementById('uploadDocForm').reset();
-  }
-
-  document.getElementById('uploadDocForm').addEventListener('submit', function(e) {
-    e.preventDefault();
-    const fileInput = document.getElementById('docFileInp');
-    const file = fileInput.files[0];
-    const uploadBtn = document.getElementById('docUploadBtn');
-    const status = document.getElementById('docUploadStatus');
-
-    if (!file) return;
-
-    uploadBtn.disabled = true;
-    status.textContent = 'Uploading document to Google Drive and registering...';
-    status.style.color = 'var(--info)';
-
-    const reader = new FileReader();
-    reader.onload = async function() {
-      const base64Data = reader.result.split(',')[1];
-      const extension = file.name.split('.').pop().toUpperCase();
-      const currentUserName = localStorage.getItem('gokul_user') || 'Admin';
-
-      const payload = {
-        action: 'uploadDocument',
-        title: document.getElementById('docTitleInp').value.trim(),
-        category: document.getElementById('docCategoryInp').value,
-        datePeriod: document.getElementById('docDateInp').value.trim(),
-        remarks: document.getElementById('docRemarksInp').value.trim(),
-        uploadedBy: currentUserName,
-        fileName: file.name,
-        fileType: file.type,
-        fileExtension: extension,
-        fileData: base64Data
-      };
-
-      try {
-        const res = await fetch(SCRIPT_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
-        });
-        const result = await res.json();
-
-        if (result.status === 'success') {
-          status.textContent = 'Document uploaded successfully!';
-          status.style.color = 'var(--success)';
-          setTimeout(() => {
-            closeUploadDocModal();
-            loadDynamicData();
-          }, 1000);
-        } else {
-          status.textContent = 'Error: ' + result.message;
-          status.style.color = 'var(--danger)';
-        }
-      } catch (err) {
-        status.textContent = 'Upload failed. Check connection.';
-        status.style.color = 'var(--danger)';
-      } finally {
-        uploadBtn.disabled = false;
-      }
-    };
-    reader.readAsDataURL(file);
-  });
-
-  // ── 14. EDIT NEXT MEETING BANNER HANDLER (ADMIN) ──
-  function openEditMeetingModal() {
+  // ── 15. EDIT NEXT MEETING BANNER HANDLER (ADMIN) ──
+  function openEditNextMeetingModal() {
     document.getElementById('editMeetingModal').style.display = 'flex';
     document.getElementById('editMeetingStatus').textContent = '';
   }
@@ -2095,7 +2417,7 @@
     }
   });
 
-  // ── 15. PDF VIEWER MODAL CONTROLS ──
+  // ── 16. PDF VIEWER MODAL CONTROLS ──
   function openPdfViewer(previewUrl, title, originalUrl) {
     const modal = document.getElementById('pdfViewerModal');
     const frame = document.getElementById('pdfViewerFrame');
@@ -2121,14 +2443,14 @@
     }
   }
 
-  // ── 16. LOGOUT HANDLER ──
+  // ── 17. LOGOUT HANDLER ──
   function logout() {
     localStorage.removeItem('gokul_user');
     localStorage.removeItem('gokul_role');
     location.reload();
   }
 
-  // ── 17. NAVIGATION HANDLER (DRAWER AUTO-CLOSE ON MOBILE) ──
+  // ── 18. NAVIGATION HANDLER (DRAWER AUTO-CLOSE ON MOBILE) ──
   function showPage(id, navEl) {
     document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
     document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
@@ -2138,81 +2460,6 @@
     window.scrollTo(0, 0);
     closeSidebar();
   }
-
-  // ── 18. UPLOAD MINUTES MODAL CONTROLS ──
-  function openUploadModal() {
-    document.getElementById('uploadModal').style.display = 'flex';
-    document.getElementById('uploadStatus').textContent = '';
-  }
-
-  function closeUploadModal() {
-    document.getElementById('uploadModal').style.display = 'none';
-    document.getElementById('uploadMinutesForm').reset();
-  }
-
-  // ── 19. BASE64 PDF UPLOAD HANDLER ──
-  document.getElementById('uploadMinutesForm').addEventListener('submit', function(e) {
-    e.preventDefault();
-    const fileInput = document.getElementById('mFile');
-    const file = fileInput.files[0];
-    const uploadBtn = document.getElementById('uploadBtn');
-    const status = document.getElementById('uploadStatus');
-
-    uploadBtn.disabled = true;
-    status.textContent = 'Saving meeting record...';
-    status.style.color = 'var(--info)';
-
-    const sendPayload = async (base64Data = "", fileName = "", fileType = "") => {
-      const payload = {
-        action: 'uploadMinutes',
-        meetingDate: document.getElementById('mDate').value.trim(),
-        title: document.getElementById('mTitle').value.trim(),
-        description: document.getElementById('mDesc').value.trim(),
-        attended: document.getElementById('mAttended').value.trim(),
-        status: document.getElementById('mStatus').value,
-        fileName: fileName,
-        fileType: fileType,
-        fileData: base64Data
-      };
-
-      try {
-        const res = await fetch(SCRIPT_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
-        });
-        const result = await res.json();
-
-        if (result.status === 'success') {
-          status.textContent = 'Meeting saved successfully!';
-          status.style.color = 'var(--success)';
-          setTimeout(() => {
-            closeUploadModal();
-            loadDynamicData();
-          }, 1000);
-        } else {
-          status.textContent = 'Error: ' + result.message;
-          status.style.color = 'var(--danger)';
-        }
-      } catch (err) {
-        status.textContent = 'Save failed. Check connection.';
-        status.style.color = 'var(--danger)';
-      } finally {
-        uploadBtn.disabled = false;
-      }
-    };
-
-    if (file) {
-      const reader = new FileReader();
-      reader.onload = function() {
-        const base64Data = reader.result.split(',')[1];
-        sendPayload(base64Data, file.name, file.type);
-      };
-      reader.readAsDataURL(file);
-    } else {
-      sendPayload();
-    }
-  });
 </script>
 </body>
 </html>
